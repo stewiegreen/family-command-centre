@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Download, Plus, Upload, Users } from 'lucide-react';
+import { CheckSquare, ChevronDown, ChevronLeft, ChevronRight, Download, Plus, Upload, Users } from 'lucide-react';
 import {
   addDays,
   addMonths,
@@ -484,7 +484,7 @@ export function CalendarPage() {
     <div className="h-full min-h-0 flex flex-col p-2 sm:p-3 lg:p-4 gap-2 w-full max-w-[1600px] mx-auto">
       {/* Header — keep compact so the grid can grow */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between shrink-0">
-        <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -493,7 +493,7 @@ export function CalendarPage() {
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-lg sm:text-xl font-bold truncate">{navLabel}</h1>
+          <h1 className="text-lg sm:text-xl font-bold whitespace-nowrap">{navLabel}</h1>
           <button
             type="button"
             onClick={() => navigate(1)}
@@ -525,7 +525,7 @@ export function CalendarPage() {
                   {...(getMember(filterMemberId) || {})}
                 />
               )}
-              <span className="truncate font-medium">
+              <span className="truncate font-medium max-sm:sr-only">
                 {filterMemberId === 'all'
                   ? 'Everyone'
                   : getMember(filterMemberId)?.name || 'Member'}
@@ -595,7 +595,7 @@ export function CalendarPage() {
                 type="button"
                 onClick={() => setView(v)}
                 className={cn(
-                  'px-3 py-1.5 text-sm font-medium capitalize transition-colors',
+                  'px-2.5 sm:px-3 py-1.5 text-sm font-medium capitalize transition-colors',
                   view === v
                     ? 'bg-accent text-accent-ink'
                     : 'bg-surface-2 text-fg-secondary hover:bg-surface-3',
@@ -609,24 +609,26 @@ export function CalendarPage() {
             type="button"
             onClick={() => setShowTasks(!showTasks)}
             className={cn(
-              'px-3 py-1.5 text-sm font-medium rounded-xl border transition-colors',
+              'inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-sm font-medium rounded-xl border transition-colors',
               showTasks
                 ? 'border-warn/40 bg-warn-tint text-warn'
                 : 'border-border-strong bg-surface-2 text-fg-secondary hover:bg-surface-3',
             )}
             title={showTasks ? 'Hide tasks on calendar' : 'Show tasks on calendar'}
           >
-            Tasks {showTasks ? 'on' : 'off'}
+            <CheckSquare className="w-4 h-4 sm:hidden" aria-hidden />
+            <span className="max-sm:sr-only">Tasks {showTasks ? 'on' : 'off'}</span>
           </button>
-          <Button size="sm" variant="secondary" onClick={handleExport} title="Export .ics">
+          <Button size="sm" variant="ghost" onClick={handleExport} title="Export .ics" aria-label="Export calendar">
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Export</span>
           </Button>
           <Button
             size="sm"
-            variant="secondary"
+            variant="ghost"
             onClick={() => fileInputRef.current?.click()}
             title="Import .ics"
+            aria-label="Import calendar"
           >
             <Upload className="w-4 h-4" />
             <span className="hidden sm:inline">Import</span>
@@ -638,8 +640,8 @@ export function CalendarPage() {
             className="hidden"
             onChange={(e) => void handleImportFile(e.target.files?.[0] || null)}
           />
-          <Button size="sm" onClick={() => openNew()}>
-            <Plus className="w-4 h-4" /> Add
+          <Button size="sm" onClick={() => openNew()} className="ml-auto" aria-label="Add event">
+            <Plus className="w-4 h-4" /> <span className="hidden sm:inline">Add</span>
           </Button>
         </div>
       </div>

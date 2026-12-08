@@ -1,4 +1,4 @@
-import { useMemo, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Plus, Trash2, GripVertical, Pencil, Check, CheckSquare, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Avatar } from '../components/ui/Avatar';
@@ -94,6 +94,15 @@ export function TodosPage() {
     setAssignId(listId);
     setComposerOpen(true);
   };
+
+  // Home "Quick add → To-do" opens the composer straight away
+  const openAddRef = useRef(openAdd);
+  openAddRef.current = openAdd;
+  useEffect(() => {
+    const h = () => openAddRef.current();
+    window.addEventListener('fcc:quick-add', h);
+    return () => window.removeEventListener('fcc:quick-add', h);
+  }, []);
   const closeAdd = () => setComposerOpen(false);
   const listOwner = getMember(listId);
   const list = useMemo(
@@ -307,7 +316,7 @@ export function TodosPage() {
               )}
               style={
                 activeId === m.id && m.color
-                  ? { borderColor: m.color, backgroundColor: tint(m.color, 0.18), color: m.color }
+                  ? { borderColor: m.color, backgroundColor: tint(m.color, 0.18), color: `color-mix(in srgb, ${m.color} 35%, var(--app-fg))` }
                   : undefined
               }
             >

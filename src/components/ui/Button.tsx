@@ -10,9 +10,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({ children, variant = 'primary', size = 'md', className, ...props }: ButtonProps) {
   const v = {
     primary: 'bg-accent hover:bg-accent-hover text-accent-ink',
-    // Full secondary accent fill (Theme Studio secondary colour)
+    // Outlined in the Theme Studio secondary colour, so it never competes with primary
     secondary:
-      'bg-secondary hover:brightness-110 text-[color:var(--app-secondary-ink,#1a1a1a)] border border-secondary shadow-sm',
+      'bg-[color-mix(in_srgb,var(--app-secondary)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--app-secondary)_20%,transparent)] text-fg border border-[color-mix(in_srgb,var(--app-secondary)_45%,transparent)]',
     ghost: 'bg-transparent hover:bg-nav-hover text-fg-secondary',
     danger: 'bg-red-500/15 hover:bg-red-500/25 text-red-500 border border-red-500/25',
   }[variant];

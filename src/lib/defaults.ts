@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   currentUserId: '1',
   embedMedia: false,
-  pinnedAnnouncement: 'Welcome to your Family Command Centre! 🎉 Edit this in Settings.',
+  pinnedAnnouncement: '',
   parentPin: undefined,
   notificationsEnabled: false,
 };

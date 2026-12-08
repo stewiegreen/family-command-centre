@@ -469,6 +469,7 @@ export function ShoppingPage() {
     className?: string,
   ) => (
     <select
+      aria-label="Category"
       value={categoryOf(value)}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
@@ -580,6 +581,7 @@ export function ShoppingPage() {
             <button
               type="button"
               onClick={() => removeShopping(s.id, s.createdById)}
+                        aria-label={`Delete ${s.text}`}
               className="p-2 text-faint hover:text-red-400 rounded-lg hover:bg-red-500/10"
             >
               <Trash2 className="w-4 h-4" />
@@ -1029,6 +1031,7 @@ export function ShoppingPage() {
                       <button
                         type="button"
                         onClick={() => removeShopping(s.id, s.createdById)}
+                        aria-label={`Delete ${s.text}`}
                         className="p-2 text-faint hover:text-red-400"
                       >
                         <Trash2 className="w-4 h-4" />

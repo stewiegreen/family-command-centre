@@ -22,7 +22,7 @@
   --app-fg: #f5f0e8;
   --app-fg-secondary: #a89f94;
   --app-muted: #a89f94;
-  --app-faint: #7a7268;
+  --app-faint: #9a9186;
   --app-header: rgba(20, 18, 16, 0.9);
   --app-sidebar: #181512;
   --app-nav-hover: #2a2622;
@@ -67,7 +67,7 @@
   --app-fg: #1c1916;
   --app-fg-secondary: #6b645b;
   --app-muted: #6b645b;
-  --app-faint: #9a9288;
+  --app-faint: #6f685f;
   --app-header: rgba(255, 252, 248, 0.92);
   --app-sidebar: #fffcf8;
   --app-nav-hover: #f3efe8;
@@ -87,7 +87,7 @@
   --app-accent-tint: #e6f2ed;
   --app-accent-tint-strong: #d0e6dc;
   --app-accent-ink: #ffffff;
-  --app-warn: #c4843a;
+  --app-warn: #8f5a1f;
   --app-warn-tint: #fbf1df;
   --app-danger: #c45c4a;
   --app-danger-tint: #fbebe7;
@@ -118,7 +118,7 @@
   --app-fg: #eef2ff;
   --app-fg-secondary: #a8b0d8;
   --app-muted: #8b93b8;
-  --app-faint: #5c6490;
+  --app-faint: #848cb8;
   --app-header: rgba(6, 6, 14, 0.92);
   --app-sidebar: #080812;
   --app-nav-hover: #16162e;
@@ -194,7 +194,7 @@ html.neon .bg-accent {
   --app-fg: #1a1c1b;
   --app-fg-secondary: #3d4a42;
   --app-muted: #4a5c52;
-  --app-faint: #6a7d72;
+  --app-faint: #4f6057;
   --app-header: rgba(245, 240, 230, 0.94);
   --app-sidebar: rgba(255, 252, 247, 0.94);
   --app-nav-hover: rgba(255, 255, 255, 0.35);
@@ -541,4 +541,28 @@ html[data-card-style] .rounded-3xl {
 }
 .text-secondary-accent {
   color: var(--app-secondary);
+}
+
+
+/* Keyboard focus: always visible, in the theme's accent */
+:where(button, a, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+:where([role="dialog"]):focus {
+  outline: none;
+}
+
+/* iOS zooms the page when a focused field is under 16px */
+@media (pointer: coarse) {
+  input:is(.text-sm, .text-xs),
+  select:is(.text-sm, .text-xs),
+  textarea:is(.text-sm, .text-xs) {
+    font-size: 16px;
+  }
+}
+
+/* Small text buttons still need a 24px hit area (WCAG 2.5.8) */
+main button:is(.text-xs, .text-\[10px\], .text-\[11px\]) {
+  min-height: 24px;
 }

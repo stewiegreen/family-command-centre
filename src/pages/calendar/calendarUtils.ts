@@ -92,6 +92,9 @@ export function eventMemberIds(ev: { memberId: string; memberIds?: string[] }): 
 }
 
 /** Chip background: single colour, or stripe when multiple people share the event. */
+/** Member colour pulled toward the theme's text colour so chip labels stay legible. */
+const readableText = (c: string) => `color-mix(in srgb, ${c} 35%, var(--app-fg))`;
+
 export function eventChipStyle(
   ev: { memberId: string; memberIds?: string[] },
   memberColor: (id: string) => string,
@@ -104,7 +107,7 @@ export function eventChipStyle(
   if (colors.length <= 1) {
     return {
       backgroundColor: primary + alpha,
-      color: primary,
+      color: readableText(primary),
       borderLeft: `4px solid ${primary}`,
     };
   }
@@ -119,7 +122,7 @@ export function eventChipStyle(
     .join(', ');
   return {
     backgroundImage: `linear-gradient(90deg, ${stops})`,
-    color: primary,
+    color: readableText(primary),
     borderLeft: `4px solid ${primary}`,
   };
 }

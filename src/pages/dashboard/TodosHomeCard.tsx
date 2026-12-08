@@ -134,7 +134,7 @@ export function TodosHomeCard({
             if (e.key === 'Enter') quickAdd();
           }}
         />
-        <Button size="sm" onClick={quickAdd} disabled={!draft.trim()}>
+        <Button aria-label="Add task" size="sm" onClick={quickAdd} disabled={!draft.trim()}>
           <Plus className="w-4 h-4" />
         </Button>
       </div>

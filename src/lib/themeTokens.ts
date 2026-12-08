@@ -223,8 +223,8 @@ export function applyTokenSetToElement(el: HTMLElement, tokens: ThemeTokenSet): 
 
   el.style.setProperty('--app-fg', tokens.fg);
   el.style.setProperty('--app-fg-secondary', rgbaOf(tokens.fg, 0.78));
-  el.style.setProperty('--app-muted', rgbaOf(tokens.fg, 0.62));
-  el.style.setProperty('--app-faint', rgbaOf(tokens.fg, 0.42));
+  el.style.setProperty('--app-muted', rgbaOf(tokens.fg, 0.68));
+  el.style.setProperty('--app-faint', rgbaOf(tokens.fg, 0.6));
   el.style.setProperty('--app-border', rgbaOf(tokens.fg, 0.18));
   el.style.setProperty('--app-border-strong', rgbaOf(tokens.fg, 0.32));
 

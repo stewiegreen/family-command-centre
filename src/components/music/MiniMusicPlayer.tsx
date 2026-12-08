@@ -1106,6 +1106,7 @@ export function MiniMusicPlayer() {
         'fixed z-[90] pointer-events-none',
         'pb-[env(safe-area-inset-bottom)]',
         CORNER_CLASS[corner],
+        corner.startsWith('b') && 'max-lg:mb-16',
         dragging && 'opacity-80',
       )}
       role="region"

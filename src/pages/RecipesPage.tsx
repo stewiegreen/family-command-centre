@@ -300,7 +300,7 @@ export function RecipesPage() {
 
   return (
     <div className="p-4 lg:p-8 max-w-5xl mx-auto space-y-6">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <ChefHat className="w-7 h-7 text-accent" />
@@ -388,8 +388,13 @@ export function RecipesPage() {
       {list.length === 0 ? (
         <Card className="!p-8 text-center text-muted text-sm">
           {baseList.length === 0
-            ? 'No recipes yet — add one to get started.'
+            ? 'No recipes yet.'
             : 'No recipes match this search or tags.'}
+          {baseList.length === 0 && (
+            <Button className="mt-3 mx-auto flex" onClick={openNew}>
+              <Plus className="w-4 h-4" /> Add your first recipe
+            </Button>
+          )}
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

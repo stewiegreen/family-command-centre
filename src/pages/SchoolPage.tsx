@@ -359,6 +359,7 @@ export function SchoolPage() {
               <label className="text-xs text-muted">Choice pool — pick how many</label>
               <Input
                 type="number"
+                aria-label="Choice pool: how many to pick"
                 min={0}
                 value={plan.pickCount ?? 0}
                 onChange={(e) => {
@@ -520,6 +521,7 @@ export function SchoolPage() {
                 <label className="text-xs text-muted">{label}</label>
                 <Input
                   type="number"
+                  aria-label={label}
                   min={0}
                   value={cfg[key] ?? 0}
                   onChange={(e) => {

@@ -680,7 +680,7 @@ export function Dashboard() {
               </div>
               <div>
                 <p className="text-2xl font-bold text-fg">{c.value}</p>
-                <p className="text-xs text-muted">{c.label}</p>
+                <p className="text-xs text-muted">{c.value === 1 && c.label === 'Notes' ? 'Note' : c.value === 1 && c.label === 'Open tasks' ? 'Open task' : c.label}</p>
               </div>
             </div>
           </Card>
@@ -1009,7 +1009,7 @@ export function Dashboard() {
               if (e.key === 'Enter') addShopItem();
             }}
           />
-          <Button size="sm" onClick={addShopItem} disabled={!shopDraft.trim()}>
+          <Button aria-label="Add item" size="sm" onClick={addShopItem} disabled={!shopDraft.trim()}>
             <Plus className="w-4 h-4" />
           </Button>
         </div>
@@ -1241,15 +1241,12 @@ export function Dashboard() {
     <div className="p-3 sm:p-4 lg:p-5 max-w-7xl mx-auto space-y-5">
       {/* Toolbar — date lives in the app header only */}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] text-faint hidden sm:block">
-          Drag to arrange · hover shared cards for ⅓/⅔ width · drop between rows for full width
-        </p>
         <div className="flex items-center gap-3 shrink-0 ml-auto">
           <button
             type="button"
             onClick={() => setManageOpen(true)}
             className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg"
-            title="Show or hide homescreen cards"
+            title="Show or hide cards. Drag cards to rearrange them."
           >
             <LayoutGrid className="w-3.5 h-3.5" />
             Manage cards
@@ -1284,6 +1281,7 @@ export function Dashboard() {
               onClick={dismissHero}
               className="absolute top-3 right-3 z-10 p-1.5 rounded-lg text-white/90 hover:bg-black/30"
               title="Dismiss"
+              aria-label="Dismiss message"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1307,6 +1305,7 @@ export function Dashboard() {
             onClick={dismissHero}
             className="absolute top-3 right-3 z-10 p-1.5 rounded-lg text-hero-sub hover:bg-white/10"
             title="Dismiss"
+              aria-label="Dismiss message"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1318,7 +1317,7 @@ export function Dashboard() {
               <p className="text-hero-body text-sm max-w-lg">{announcement}</p>
             ) : (
               <p className="text-hero-body text-sm max-w-lg opacity-80">
-                Welcome to your Family Command Centre.
+                Here’s what’s happening at home.
               </p>
             )}
           </div>

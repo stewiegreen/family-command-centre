@@ -28,7 +28,7 @@ export function QuickAddFab() {
   };
 
   return (
-    <div className="lg:hidden fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2">
+    <div className="lg:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2">
       {open && (
         <div className="flex flex-col items-end gap-2 mb-1">
           {ACTIONS.map((a) => (

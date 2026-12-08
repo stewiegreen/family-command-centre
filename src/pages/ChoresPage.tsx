@@ -583,6 +583,7 @@ export function ChoresPage() {
               <div className="flex gap-2">
                 <input
                   type="number"
+                  aria-label="Minutes"
                   min={1}
                   max={spendBalance || 1}
                   value={spendMins}

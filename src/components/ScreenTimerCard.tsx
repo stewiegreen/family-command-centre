@@ -273,6 +273,7 @@ export function ScreenTimerCard() {
           <div className="flex gap-2">
             <Input
               type="number"
+              aria-label="Minutes"
               min={1}
               max={bal || 1}
               value={mins}

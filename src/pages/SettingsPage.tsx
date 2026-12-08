@@ -327,7 +327,7 @@ export function SettingsPage() {
         <p className="text-xs text-muted mb-3">
           Browser permission:{' '}
           <span className="font-medium text-fg">
-            {notifPerm === 'unsupported' ? 'not supported' : notifPerm}
+            {{ default: 'not asked yet', granted: 'allowed', denied: 'blocked', unsupported: 'not supported' }[notifPerm]}
           </span>
           {notifOn ? ' · enabled for this device' : ' · off on this device'}
         </p>
@@ -732,9 +732,10 @@ export function SettingsPage() {
       <Card>
         <h2 className="font-semibold mb-3">Family</h2>
         <label className="text-xs text-muted mb-1 block">Family name</label>
-        <Input value={s.familyName} onChange={(e) => setS({ ...s, familyName: e.target.value })} className="mb-4" />
+        <Input aria-label="Family name" value={s.familyName} onChange={(e) => setS({ ...s, familyName: e.target.value })} className="mb-4" />
         <label className="text-xs text-muted mb-1 block">Pinned announcement</label>
         <Input
+          aria-label="Pinned announcement"
           value={s.pinnedAnnouncement || ''}
           onChange={(e) => setS({ ...s, pinnedAnnouncement: e.target.value })}
         />
@@ -752,6 +753,7 @@ export function SettingsPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 <Avatar {...(getMember(m.id) || m)} size="sm" />
                 <Input
+                  aria-label="Member name"
                   value={m.name}
                   onChange={(e) => {
                     const n = [...members];
@@ -761,6 +763,7 @@ export function SettingsPage() {
                   className="flex-1 min-w-[100px]"
                 />
                 <select
+                  aria-label={`Role for ${m.name}`}
                   value={m.role || 'kid'}
                   onChange={(e) => {
                     const n = [...members];
@@ -775,6 +778,7 @@ export function SettingsPage() {
                 </select>
                 <input
                   type="color"
+                  aria-label={`Colour for ${m.name}`}
                   value={m.color}
                   onChange={(e) => {
                     const n = [...members];
@@ -787,6 +791,7 @@ export function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setMembers(members.filter((x) => x.id !== m.id))}
+                    aria-label={`Remove ${m.name}`}
                     className="p-1.5 text-muted hover:text-red-400"
                   >
                     <Trash2 className="w-4 h-4" />

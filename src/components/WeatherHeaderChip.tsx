@@ -27,25 +27,13 @@ export function WeatherHeaderChip({ className }: { className?: string }) {
     };
   }, [settingsLoc?.latitude, settingsLoc?.longitude, settingsLoc?.label]);
 
-  if (!snap) {
-    return (
-      <div
-        className={cn(
-          'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs text-muted tabular-nums',
-          className,
-        )}
-        title="Loading weather…"
-      >
-        <span className="opacity-50">…</span>
-      </div>
-    );
-  }
+  if (!snap) return null;
 
   const meta = weatherCodeMeta(snap.current.weatherCode);
   return (
     <div
       className={cn(
-        'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-sm text-fg bg-surface-2/60 border border-border/60 max-w-[10rem] sm:max-w-none',
+        'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-sm text-fg bg-surface-2/60 border border-border/60 max-w-[10rem] sm:max-w-none',
         className,
       )}
       title={`${meta.label} · ${snap.current.label}`}

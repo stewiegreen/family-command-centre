@@ -6,6 +6,23 @@ import { Input } from './ui/Input';
 import { cn } from '../lib/cn';
 import { HAS_BUILT_IN_CONFIG } from '../lib/firebaseConfig';
 
+const AUTH_MESSAGES: Record<string, string> = {
+  'auth/invalid-credential': 'That email and password don’t match. Check both and try again.',
+  'auth/wrong-password': 'That email and password don’t match. Check both and try again.',
+  'auth/user-not-found': 'That email and password don’t match. Check both and try again.',
+  'auth/invalid-email': 'That doesn’t look like an email address.',
+  'auth/email-already-in-use': 'That email already has an account. Use Sign in instead.',
+  'auth/weak-password': 'Choose a password with at least 6 characters.',
+  'auth/too-many-requests': 'Too many attempts. Wait a few minutes, then try again.',
+  'auth/network-request-failed': 'Can’t reach the server. Check your connection and try again.',
+};
+
+function friendlyError(ex: unknown): string {
+  const code = (ex as { code?: string } | null)?.code;
+  if (code && AUTH_MESSAGES[code]) return AUTH_MESSAGES[code];
+  return ex instanceof Error ? ex.message : 'Sign-in failed. Try again.';
+}
+
 export function AuthScreen() {
   const { signIn, signUp, connectCloud, loadCloudConfig, cloudReady } = useApp();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -40,7 +57,7 @@ export function AuthScreen() {
         await signIn(email, password);
       }
     } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : 'Authentication failed');
+      setErr(friendlyError(ex));
     } finally {
       setBusy(false);
     }
@@ -89,7 +106,7 @@ export function AuthScreen() {
               }}
               className={cn(
                 'flex-1 py-2 text-sm rounded-lg font-medium transition-colors',
-                mode === 'signin' ? 'bg-accent text-accent-ink' : 'text-muted hover:text-fg',
+                mode === 'signin' ? 'bg-surface-3 text-fg shadow-sm' : 'text-muted hover:text-fg',
               )}
             >
               Sign in
@@ -102,7 +119,7 @@ export function AuthScreen() {
               }}
               className={cn(
                 'flex-1 py-2 text-sm rounded-lg font-medium transition-colors',
-                mode === 'signup' ? 'bg-accent text-accent-ink' : 'text-muted hover:text-fg',
+                mode === 'signup' ? 'bg-surface-3 text-fg shadow-sm' : 'text-muted hover:text-fg',
               )}
             >
               Create account
@@ -112,8 +129,9 @@ export function AuthScreen() {
             {mode === 'signup' && (
               <>
                 <div>
-                  <label className="text-xs text-muted mb-1 block">Invite code</label>
+                  <label htmlFor="auth-invite" className="text-xs text-muted mb-1 block">Invite code</label>
                   <Input
+                    id="auth-invite"
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
                     placeholder="From a parent in Settings"
@@ -127,8 +145,9 @@ export function AuthScreen() {
                   </p>
                 </div>
                 <div>
-                  <label className="text-xs text-muted mb-1 block">Your name</label>
+                  <label htmlFor="auth-name" className="text-xs text-muted mb-1 block">Your name</label>
                   <Input
+                    id="auth-name"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Alex"
@@ -139,8 +158,9 @@ export function AuthScreen() {
               </>
             )}
             <div>
-              <label className="text-xs text-muted mb-1 block">Email</label>
+              <label htmlFor="auth-email" className="text-xs text-muted mb-1 block">Email</label>
               <Input
+                id="auth-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -150,8 +170,9 @@ export function AuthScreen() {
               />
             </div>
             <div>
-              <label className="text-xs text-muted mb-1 block">Password</label>
+              <label htmlFor="auth-password" className="text-xs text-muted mb-1 block">Password</label>
               <Input
+                id="auth-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -160,10 +181,11 @@ export function AuthScreen() {
                 required
               />
             </div>
-            {err && <p className="text-sm text-red-400">{err}</p>}
+            {err && <p role="alert" className="text-sm text-danger">{err}</p>}
             <Button
               type="submit"
-              className="w-full !bg-accent hover:!bg-accent-hover !text-accent-ink focus-visible:!ring-accent"
+              size="lg"
+              className="w-full"
               disabled={busy || (mode === 'signup' && !inviteCode.trim())}
             >
               {busy

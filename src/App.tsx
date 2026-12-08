@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { MusicPlayerProvider } from './context/MusicPlayerContext';
 import { MiniMusicPlayer } from './components/music/MiniMusicPlayer';
@@ -7,27 +7,30 @@ import { Layout } from './components/Layout';
 import { AuthScreen } from './components/AuthScreen';
 import { FamilySetupScreen } from './components/FamilySetupScreen';
 import { Dashboard } from './pages/Dashboard';
+// Eager: Quick add signals these pages right after switching to them
 import { CalendarPage } from './pages/CalendarPage';
 import { TodosPage } from './pages/TodosPage';
-import { ChoresPage } from './pages/ChoresPage';
-import { SchoolPage } from './pages/SchoolPage';
-import { ShoppingPage } from './pages/ShoppingPage';
-import { RecipesPage } from './pages/RecipesPage';
-import { NotesPage } from './pages/NotesPage';
-import { JournalPage } from './pages/JournalPage';
-import { MessagesPage } from './pages/MessagesPage';
-import { MediaPage } from './pages/MediaPage';
-import { ComicsPage } from './pages/ComicsPage';
-import { SettingsPage } from './pages/SettingsPage'
-import { CoinMathPage } from './pages/CoinMathPage';
 import { ChangeEmailPage } from './pages/ChangeEmailPage';
-import { ThemeStudioPage } from './pages/ThemeStudioPage';
-import { PlayPage } from './pages/PlayPage';
 import { KidPinGate } from './components/PinGate';
 import { NotificationWatcher } from './components/NotificationWatcher';
 import { QuickAddFab } from './components/QuickAddFab';
 import { HAS_BUILT_IN_CONFIG } from './lib/firebaseConfig';
 import { registerNotificationSw } from './lib/notifications';
+import { Loading, PageBoundary } from './components/ui/PageState';
+
+const ChoresPage = lazy(() => import('./pages/ChoresPage').then((m) => ({ default: m.ChoresPage })));
+const SchoolPage = lazy(() => import('./pages/SchoolPage').then((m) => ({ default: m.SchoolPage })));
+const ShoppingPage = lazy(() => import('./pages/ShoppingPage').then((m) => ({ default: m.ShoppingPage })));
+const RecipesPage = lazy(() => import('./pages/RecipesPage').then((m) => ({ default: m.RecipesPage })));
+const NotesPage = lazy(() => import('./pages/NotesPage').then((m) => ({ default: m.NotesPage })));
+const JournalPage = lazy(() => import('./pages/JournalPage').then((m) => ({ default: m.JournalPage })));
+const MessagesPage = lazy(() => import('./pages/MessagesPage').then((m) => ({ default: m.MessagesPage })));
+const MediaPage = lazy(() => import('./pages/MediaPage').then((m) => ({ default: m.MediaPage })));
+const ComicsPage = lazy(() => import('./pages/ComicsPage').then((m) => ({ default: m.ComicsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const CoinMathPage = lazy(() => import('./pages/CoinMathPage').then((m) => ({ default: m.CoinMathPage })));
+const ThemeStudioPage = lazy(() => import('./pages/ThemeStudioPage').then((m) => ({ default: m.ThemeStudioPage })));
+const PlayPage = lazy(() => import('./pages/PlayPage').then((m) => ({ default: m.PlayPage })));
 
 function AppShell() {
   const {
@@ -53,13 +56,7 @@ function AppShell() {
     else if (view === 'settings' && !isParent) setView(isMediaOnly ? 'media' : 'dashboard');
   }, [view, isParent, isMediaOnly, setView]);
 
-  if (!authReady) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-page text-muted text-sm">
-        Loading…
-      </div>
-    );
-  }
+  if (!authReady) return <Loading full />;
 
   const hasCfg = HAS_BUILT_IN_CONFIG || !!loadCloudConfig();
 
@@ -67,11 +64,7 @@ function AppShell() {
   if (hasCfg && !authUser) {
     // Wait until cloud init finished (or failed into auth screen anyway)
     if (!cloudReady && syncStatus === 'connecting') {
-      return (
-        <div className="min-h-screen flex items-center justify-center bg-page text-muted text-sm">
-          Connecting…
-        </div>
-      );
+      return <Loading full label="Connecting…" />;
     }
     return <AuthScreen />;
   }
@@ -89,6 +82,8 @@ function AppShell() {
     <KidPinGate>
       <NotificationWatcher />
       <Layout>
+        <PageBoundary key={view}>
+        <Suspense fallback={<Loading />}>
         {isMediaOnly ? (
           <MediaPage />
         ) : (
@@ -111,6 +106,8 @@ function AppShell() {
             {view === 'coinmath' && isParent && <CoinMathPage />}
           </>
         )}
+        </Suspense>
+        </PageBoundary>
         <QuickAddFab />
         <MiniMusicPlayer />
         <MusicPlayer />

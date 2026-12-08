@@ -71,7 +71,7 @@ function loadCollapsed(): boolean {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { data, view, setView, currentUser, isParent, isMediaOnly, syncStatus, cloudError, pendingWrites, familyId, signOut, authUser, update, myNavOrder, setMyNavOrder } = useApp();
+  const { data, view, setView, currentUser, isParent, isMediaOnly, syncStatus, cloudError, pendingWrites, signOut, authUser, update, myNavOrder, setMyNavOrder } = useApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsedState] = useState(loadCollapsed);
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -174,6 +174,14 @@ export function Layout({ children }: { children: ReactNode }) {
     .filter(Boolean) as typeof NAV;
 
   const canReorderNav = !isMediaOnly;
+  const tabItems = navItems.slice(0, 4);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSidebarOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [sidebarOpen]);
 
   const onNavDragStart = (e: DragEvent, id: ViewId) => {
     if (!canReorderNav) return;
@@ -207,7 +215,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const navBtn = (active: boolean, opts?: { dragging?: boolean; dropTarget?: boolean }) =>
     cn(
-      'w-full flex items-center rounded-xl text-sm font-medium transition-all',
+      'group w-full flex items-center rounded-xl text-sm font-medium transition-all',
       collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2.5',
       active ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-nav-hover hover:text-fg',
       opts?.dragging && 'opacity-40',
@@ -280,7 +288,7 @@ export function Layout({ children }: { children: ReactNode }) {
                       ● Not saved — {cloudError}
                     </span>
                   ) : syncStatus === 'live' ? (
-                    <span className="text-accent">● Live{familyId ? ` · ${familyId}` : ''}</span>
+                    <span className="text-accent">● Synced</span>
                   ) : syncStatus === 'connecting' ? (
                     <span className="text-amber-500">● Syncing…</span>
                   ) : syncStatus === 'error' ? (
@@ -305,6 +313,8 @@ export function Layout({ children }: { children: ReactNode }) {
               onDragOver={(e) => onNavDragOver(e, item.id)}
               onDrop={(e) => onNavDrop(e, item.id)}
               onClick={() => setView(item.id)}
+              aria-current={view === item.id ? 'page' : undefined}
+              aria-label={item.label}
               className={navBtn(view === item.id, {
                 dragging: navDragging === item.id,
                 dropTarget: navDropTarget === item.id && navDragging !== item.id,
@@ -312,7 +322,7 @@ export function Layout({ children }: { children: ReactNode }) {
               title={canReorderNav ? `${item.label} — drag to reorder` : item.label}
             >
               {!collapsed && canReorderNav && (
-                <GripVertical className="w-3.5 h-3.5 shrink-0 opacity-40" aria-hidden />
+                <GripVertical className="w-3.5 h-3.5 shrink-0 opacity-0 group-hover:opacity-40 group-focus-visible:opacity-40" aria-hidden />
               )}
               <span className="relative">
                 <item.icon className="w-5 h-5 shrink-0" />
@@ -357,6 +367,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 onClick={() => setSwitcherOpen(true)}
                 className="w-full flex items-center gap-2.5 px-1 py-1.5 rounded-xl bg-surface-2 border border-border hover:border-accent/40 transition text-left"
                 title="Switch profile"
+                aria-label="Switch profile"
               >
                 <Avatar {...currentUser} size="sm" />
                 <div className="min-w-0 flex-1">
@@ -446,13 +457,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="relative z-10 flex-1 flex flex-col min-w-0 min-h-0 h-full">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 lg:px-6 h-14 border-b border-border bg-header backdrop-blur-xl">
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              className="lg:hidden p-2 -ml-1 rounded-xl hover:bg-nav-hover text-muted"
-              onClick={() => setSidebarOpen(true)}
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+            <img src="/hq-mark.png" alt="" width={32} height={32} className="lg:hidden w-8 h-8 rounded-lg shrink-0" />
             {/* Desktop: toggle sidebar collapse from the header */}
             <button
               type="button"
@@ -467,15 +472,13 @@ export function Layout({ children }: { children: ReactNode }) {
               )}
             </button>
             <div className="min-w-0">
-              <p className="text-sm font-medium truncate text-fg">
-                Hey, {currentUser?.name || 'there'} 👋
-                <span className="text-xs font-normal text-faint ml-2 hidden sm:inline">
-                  {new Date().toLocaleDateString(undefined, {
-                    weekday: 'long',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </span>
+              <p className="text-sm font-semibold truncate text-fg lg:hidden">{settings.familyName}</p>
+              <p className="text-sm font-medium truncate text-muted hidden lg:block">
+                {new Date().toLocaleDateString(undefined, {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                })}
               </p>
               {nameFlairLabel(currentUser?.nameFlairText) ? (
                 <p
@@ -501,10 +504,11 @@ export function Layout({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => void toggleNotifs()}
               className={cn(
-                'p-2 rounded-xl transition-colors',
+                'hidden lg:block p-2 rounded-xl transition-colors',
                 notifOn ? 'text-accent hover:bg-accent/10' : 'text-muted hover:bg-nav-hover',
               )}
               title={notifOn ? 'Notifications on — click to disable' : 'Enable notifications'}
+              aria-label={notifOn ? 'Turn notifications off' : 'Turn notifications on'}
             >
               {notifOn ? <Bell className="w-5 h-5" /> : <BellOff className="w-5 h-5" />}
             </button>
@@ -512,20 +516,64 @@ export function Layout({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setSwitcherOpen(true)}
-                className="rounded-full ring-offset-2 ring-offset-page hover:ring-2 hover:ring-accent/50 transition"
+                className="shrink-0 rounded-full ring-offset-2 ring-offset-page hover:ring-2 hover:ring-accent/50 transition"
                 title="Switch profile"
+                aria-label="Switch profile"
               >
                 <Avatar {...currentUser} size="sm" />
               </button>
             )}
           </div>
         </header>
-        <main className="flex-1 min-h-0 overflow-y-auto pb-6">{children}</main>
+        <main className={cn('flex-1 min-h-0 overflow-y-auto', view !== 'messages' && 'pb-6')}>{children}</main>
+
+        {/* Phone / tablet tab bar: the first four pages in this member's order */}
+        <nav
+          data-tabbar
+          aria-label="Main"
+          className="lg:hidden shrink-0 flex border-t border-border bg-header backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+        >
+          {tabItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setView(item.id)}
+              aria-current={view === item.id ? 'page' : undefined}
+              className={cn(
+                'flex-1 min-w-0 h-16 flex flex-col items-center justify-center gap-1 text-xs font-medium',
+                view === item.id ? 'text-accent' : 'text-muted',
+              )}
+            >
+              <item.icon className="w-6 h-6" aria-hidden />
+              <span className="truncate max-w-full">{item.label}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-haspopup="dialog"
+            className={cn(
+              'flex-1 min-w-0 h-16 flex flex-col items-center justify-center gap-1 text-xs font-medium',
+              tabItems.some((i) => i.id === view) ? 'text-muted' : 'text-accent',
+            )}
+          >
+            <span className="relative">
+              <Menu className="w-6 h-6" aria-hidden />
+              {unread > 0 && !tabItems.some((i) => i.id === 'messages') && (
+                <span className="absolute -top-1 -right-3 bg-accent text-accent-ink text-[10px] font-bold min-w-4 h-4 px-1 rounded-full flex items-center justify-center">
+                  {unread > 9 ? '9+' : unread}
+                  <span className="sr-only"> unread messages</span>
+                </span>
+              )}
+            </span>
+            More
+          </button>
+        </nav>
       </div>
 
       {/* Mobile drawer */}
       {sidebarOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
+        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
           <div className="relative w-[min(100%,18rem)] max-w-full h-full bg-sidebar border-r border-border flex flex-col shadow-2xl">
             <div className="flex items-center justify-between p-4 border-b border-border">
@@ -554,6 +602,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 type="button"
                 className="p-2 rounded-xl hover:bg-nav-hover text-muted"
                 onClick={() => setSidebarOpen(false)}
+                aria-label="Close menu"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -582,9 +631,6 @@ export function Layout({ children }: { children: ReactNode }) {
                     canReorderNav && 'cursor-grab active:cursor-grabbing',
                   )}
                 >
-                  {canReorderNav && (
-                    <GripVertical className="w-3.5 h-3.5 shrink-0 opacity-40" aria-hidden />
-                  )}
                   <item.icon className="w-5 h-5" /> {item.label}
                 </button>
               ))}
@@ -710,8 +756,8 @@ function WordleHeaderChip() {
       onClick={() => goPlay()}
       className={cn(
         'relative z-40 cursor-pointer select-none',
-        'flex items-center gap-1.5 max-w-[min(70vw,28rem)]',
-        'text-[11px] sm:text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors',
+        'flex items-center gap-1.5 shrink-0 min-h-9 whitespace-nowrap',
+        'text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors',
         'active:scale-[0.98]',
         solves.length === 0
           ? 'border-border text-muted hover:border-accent/50 hover:text-accent hover:bg-accent/10'
@@ -719,15 +765,13 @@ function WordleHeaderChip() {
             ? 'border-success/50 text-success bg-success/10 hover:bg-success/20'
             : 'border-accent/50 text-accent bg-accent/10 hover:bg-accent/20',
       )}
-      aria-label={`Today's Wordle Solvers: ${names}. Open Play.`}
+      aria-label={`Today's Wordle solvers: ${names}. Open Play.`}
+      title={`Today's solvers: ${names}`}
     >
       <span className="shrink-0" aria-hidden>
         {solves.length === 0 ? '🔤' : '🏆'}
       </span>
-      <span className="min-w-0 truncate text-left">
-        <span className="font-bold">Today&apos;s Wordle Solvers:</span>{' '}
-        <span className="font-semibold">{names}</span>
-      </span>
+      <span>{solves.length === 0 ? 'Wordle' : `Wordle · ${solves.length} solved`}</span>
     </button>
   );
 }
