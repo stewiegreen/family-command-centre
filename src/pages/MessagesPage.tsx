@@ -103,7 +103,7 @@ function MessageBody({ text }: { text: string }) {
         <ChatImage key={`img-${i}`} url={part.value} />
       ))}
       {texts.map((part, i) => (
-        <span key={`t-${i}`} className="whitespace-pre-wrap block">
+        <span key={`t-${i}`} className="whitespace-pre-wrap block [overflow-wrap:anywhere]">
           {part.value.trim()}
         </span>
       ))}
@@ -777,7 +777,7 @@ export function MessagesPage() {
                       <div className={cn('min-w-0 relative', mine ? 'items-end' : 'items-start')}>
                         <div
                           className={cn(
-                            'px-3 py-2 text-sm leading-snug shadow-sm',
+                            'px-3 py-2 text-sm leading-snug shadow-sm max-w-full [overflow-wrap:anywhere]',
                             mine ? 'rounded-2xl rounded-br-md' : 'rounded-2xl rounded-bl-md',
                           )}
                           style={{ backgroundColor: bubble, color: ink }}
