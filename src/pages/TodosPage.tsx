@@ -353,7 +353,15 @@ export function TodosPage() {
             <label className="text-xs text-muted mb-1 block">ChoreQuest (optional)</label>
             <select
               value={questId}
-              onChange={(e) => setQuestId(e.target.value)}
+              onChange={(e) => {
+                const id = e.target.value;
+                const picked = openQuests.find((q) => q.id === id);
+                const previous = openQuests.find((q) => q.id === questId);
+                setQuestId(id);
+                // The quest's title becomes the task text; unpicking clears it if untouched
+                if (picked) setText(picked.title);
+                else if (previous && text === previous.title) setText('');
+              }}
               className="w-full bg-input border border-border-strong rounded-xl px-3 py-2.5 text-sm text-fg"
             >
               <option value="">No ChoreQuest</option>
