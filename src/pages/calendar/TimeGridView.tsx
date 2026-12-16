@@ -82,13 +82,14 @@ export function TimeGridView({
     startMins: number;
     endMins: number;
   }>(null);
-  const dragMode = useRef<'none' | 'create' | 'resize-start' | 'resize-end' | 'move'>('none');
+  const dragMode = useRef<'none' | 'tap' | 'create' | 'resize-start' | 'resize-end' | 'move'>('none');
   const moveOffsetMins = useRef(0); // pointer mins - event start mins at grab
   const moveDurationMins = useRef(60);
   const dragEv = useRef<ExpandedEvent | null>(null);
   const resizeDraft = useRef<{ start: Date; end: Date } | null>(null);
   const gridEls = useRef<(HTMLDivElement | null)[]>([]);
   const suppressClick = useRef(false);
+  const tapAt = useRef({ x: 0, y: 0 });
   // Local preview overrides while resizing (event id → times)
   const [resizePreview, setResizePreview] = useState<Record<
     string,
@@ -100,6 +101,12 @@ export function TimeGridView({
     if ((e.target as HTMLElement).closest('[data-event-block]')) return;
     const el = gridEls.current[dayIndex];
     if (!el) return;
+    // Touch/pen: the browser scrolls. A tap (no pointercancel) adds an event on release.
+    if (e.pointerType !== 'mouse') {
+      dragMode.current = 'tap';
+      tapAt.current = { x: e.clientX, y: e.clientY };
+      return;
+    }
     el.setPointerCapture(e.pointerId);
     const top = el.getBoundingClientRect().top;
     const mins = yToMins(e.clientY, top);
@@ -109,7 +116,7 @@ export function TimeGridView({
   };
 
   const onGridPointerMove = (dayIndex: number, e: ReactPointerEvent) => {
-    if (dragMode.current === 'none') return;
+    if (dragMode.current === 'none' || dragMode.current === 'tap') return;
     const el = gridEls.current[dayIndex];
     if (!el) return;
     const top = el.getBoundingClientRect().top;
@@ -198,6 +205,13 @@ export function TimeGridView({
       /* ignore */
     }
 
+    if (mode === 'tap') {
+      const moved = Math.hypot(e.clientX - tapAt.current.x, e.clientY - tapAt.current.y);
+      const top = el?.getBoundingClientRect().top ?? 0;
+      if (moved < 10) onSlotClick(days[dayIndex], Math.floor(yToMins(e.clientY, top) / 60));
+      return;
+    }
+
     if (mode === 'create' && draft && draft.dayIndex === dayIndex) {
       const a = Math.min(draft.startMins, draft.endMins);
       const b = Math.max(draft.startMins, draft.endMins);
@@ -248,6 +262,8 @@ export function TimeGridView({
   const startMove = (ev: ExpandedEvent, dayIndex: number, e: ReactPointerEvent) => {
     // Don't start move from resize handles
     if ((e.target as HTMLElement).closest('[data-resize-handle]')) return;
+    // Touch/pen: don't hijack the gesture, so the page can still scroll. Tap opens the event.
+    if (e.pointerType !== 'mouse') return;
     e.stopPropagation();
     e.preventDefault();
     const el = gridEls.current[dayIndex];
@@ -269,7 +285,7 @@ export function TimeGridView({
 
   return (
     <Card className="!p-0 overflow-hidden">
-      <div className="overflow-x-auto -mx-0 touch-pan-x">
+      <div className="overflow-x-auto -mx-0 touch-pan-x touch-pan-y">
         <div
           className="min-w-full"
           style={{
@@ -393,7 +409,7 @@ export function TimeGridView({
                   ref={(el) => {
                     gridEls.current[di] = el;
                   }}
-                  className="relative border-l border-border touch-none select-none"
+                  className="relative border-l border-border touch-pan-x touch-pan-y select-none"
                   style={{ height: gridHeight }}
                   onPointerDown={(e) => onGridPointerDown(di, e)}
                   onPointerMove={(e) => onGridPointerMove(di, e)}
