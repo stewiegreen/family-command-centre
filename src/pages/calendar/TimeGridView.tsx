@@ -226,6 +226,18 @@ export function TimeGridView({
       return;
     }
 
+    // Pointer capture sends the browser's click to the grid, not the event, so a
+    // press-and-release on an event with no drag is handled here as "open it".
+    if (mode === 'move' && !suppressClick.current && dragEv.current) {
+      const ev = dragEv.current;
+      setDraft(null);
+      setResizePreview({});
+      dragEv.current = null;
+      resizeDraft.current = null;
+      onEventClick(ev);
+      return;
+    }
+
     if (
       (mode === 'resize-start' || mode === 'resize-end' || mode === 'move') &&
       dragEv.current &&
