@@ -32,15 +32,13 @@ export const DISMISS_ANN_KEY = 'fcc_dismissed_announcement';
 
 export const SECTION_LABELS: Record<SectionId, string> = {
   stats: 'Quick stats',
-  chorequest: 'ChoreQuest',
+  chorequest: 'Coins',
   presence: 'Where is everyone',
   digest: 'This week',
   events: 'Upcoming Events',
   todos: "Today's Tasks",
-  chores: 'Chores',
   shopping: 'Shopping',
   journal: 'Journal',
-  school: 'School',
   weather: 'Weather',
   screentimer: 'Screen timer',
   look: 'Profile look',

@@ -69,7 +69,7 @@ export function PictureFrameCard({ slot = 1 }: { slot?: Slot }) {
         <ImagePlus className="w-8 h-8 text-muted" />
         <p className="text-sm text-muted">
           {slot === 1
-            ? 'Unlock a picture frame in the ChoreQuest shop to pin a photo here.'
+            ? 'Unlock a picture frame in the Shop to pin a photo here.'
             : 'Unlock a second picture frame in the shop for another photo.'}
         </p>
       </div>

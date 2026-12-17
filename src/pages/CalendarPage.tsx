@@ -28,7 +28,7 @@ import {
   EVENT_CATEGORY_META,
   eventCategoryOf,
 } from '../lib/eventCategories';
-import { applyTodoStatus } from '../lib/todoQuest';
+import { applyTodoStatus } from '../lib/taskCoins';
 import { cn } from '../lib/cn';
 import {
   type CalView,
@@ -102,9 +102,7 @@ export function CalendarPage() {
     });
   };
   const taskExtra = (t: Todo) => {
-    if (!t.questId) return '';
-    const q = (data.chores || []).find((c) => c.id === t.questId);
-    return q ? ` · +${q.xp} XP / +${q.coins}c` : '';
+    return t.coins ? ` · +${t.coins}c` : '';
   };
 
   const toggleTodo = (id: string) => {

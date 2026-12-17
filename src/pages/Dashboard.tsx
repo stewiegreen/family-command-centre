@@ -2,14 +2,12 @@ import { ScreenTimerCard } from '../components/ScreenTimerCard';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import {
   Calendar,
-  Check,
   CheckSquare,
   StickyNote,
   MessageCircle,
   Plus,
   ShoppingCart,
   Newspaper,
-  Sword,
   X,
   Eye,
   EyeOff,
@@ -18,7 +16,6 @@ import {
   Home,
   BookOpen,
   Lock,
-  GraduationCap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { cloudCreateJournalEntry } from '../lib/firebase';
@@ -39,15 +36,9 @@ import { LightsCard } from '../components/LightsCard';
 import { ContinueReadingCard } from '../components/ContinueReadingCard';
 import { RecommendationsCard } from '../components/RecommendationsCard';
 import { PictureFrameCard } from '../components/PictureFrameCard';
-import type { CalendarEvent, ExpandedEvent, FamilyData, JournalVisibility, Note, PresenceStatus, Quest, ViewId } from '../types';
-import { applyTodoStatus, creditMemberForQuest } from '../lib/todoQuest';
-import { actingMember, actingMemberId } from '../lib/actingMember';
-import {
-  blocksForKidDate,
-  dayCompletionState,
-  localDateStr as schoolLocalDate,
-  completeStudyBlock,
-} from '../lib/school';
+import type { CalendarEvent, ExpandedEvent, JournalVisibility, Note, PresenceStatus, ViewId } from '../types';
+import { applyTodoStatus, pendingClaims } from '../lib/taskCoins';
+import { actingMemberId } from '../lib/actingMember';
 import { FAMILY_LIST_ID, PRESENCE_OPTIONS } from '../types';
 import { upcomingExpanded } from '../lib/recurrence';
 import {
@@ -61,15 +52,6 @@ import {
   HOMESCREEN_WIDGETS,
   type HomescreenDropPlacement,
 } from '../lib/homescreen';
-import {
-  ensureProgress,
-  getChoreQuestConfig,
-  isoWeekId,
-  progressTowardNextLevel,
-} from '../lib/quest';
-import {
-  recordWeekdayCompletion,
-} from '../lib/weekCycle';
 import { cn } from '../lib/cn';
 
 import {
@@ -87,7 +69,7 @@ import {
 import { SectionChrome } from './dashboard/SectionChrome';
 import { EventsHomeCard } from './dashboard/EventsHomeCard';
 import { TodosHomeCard } from './dashboard/TodosHomeCard';
-import { ChoreQuestHomeCard } from './dashboard/ChoreQuestHomeCard';
+import { CoinsHomeCard } from './dashboard/CoinsHomeCard';
 
 export function Dashboard() {
   const {
@@ -108,7 +90,6 @@ export function Dashboard() {
     cloudReady,
   } = useApp();
   const { events, todos, notes, messages, members, settings } = data;
-  const chores = data.chores || [];
   const shopping = data.shopping || [];
   const presence = data.presence || {};
   const now = new Date();
@@ -310,11 +291,9 @@ export function Dashboard() {
   const showWidget = (id: SectionId) => {
     setMyHiddenWidgets(myHiddenWidgets.filter((x) => x !== id));
   };
-  const progressMap = data.memberProgress || {};
   const coinBalances = data.coinBalances || {};
   const screenTimeMap = data.screenTime || {};
-  const cq = getChoreQuestConfig(data);
-  const openCount = chores.filter((c) => c.status === 'open' || !c.status).length;
+  const claimsPending = pendingClaims(data);
   const kids = members.filter((m) => m.role === 'kid');
 
   /** Parent-controlled home notes; fixed strip — not part of card layout DnD. */
@@ -410,11 +389,6 @@ export function Dashboard() {
   const overdueTodos = todos.filter(
     (t) => !t.completed && t.dueAt && new Date(t.dueAt).getTime() < now.getTime(),
   );
-  const pendingForParents = isParent ? chores.filter((c) => c.status === 'pending') : [];
-  const myPending = chores.filter((c) => c.status === 'pending' && c.submittedById === myId);
-  const myChores = isParent
-    ? pendingForParents
-    : [...myPending, ...chores.filter((c) => c.status === 'open' || !c.status)].slice(0, 5);
   const shopOpen = shopping.filter((s) => !s.bought).length;
   const hour = now.getHours();
   const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
@@ -560,102 +534,6 @@ export function Dashboard() {
     setEditEvent(null);
   };
 
-  const submitQuestHome = (quest: Quest) => {
-    update((d) => {
-      const actor = actingMember(d);
-      if (!actor || actor.role === 'media') return d;
-      return {
-        ...d,
-        chores: (d.chores || []).map((c) =>
-          c.id === quest.id
-            ? {
-                ...c,
-                status: 'pending' as const,
-                submittedById: actor.id,
-                submittedAt: new Date().toISOString(),
-              }
-            : c,
-        ),
-      };
-    });
-  };
-
-  const approveQuestHome = (quest: Quest) => {
-    if (!isParent || !currentUser) return;
-    const forId =
-      creditMemberForQuest(data, quest) || quest.submittedById || quest.approvedForId;
-    if (!forId) return;
-    const xpGain = quest.xp ?? 0;
-    const coinGain = quest.coins ?? 0;
-    const at = new Date().toISOString();
-    const weekId = isoWeekId();
-    update((d) => {
-      const prevProg = ensureProgress(d.memberProgress?.[forId]);
-      const newXp = prevProg.xp + xpGain;
-      const newLevel = progressTowardNextLevel(newXp).level;
-      const nextProgress = {
-        ...(d.memberProgress || {}),
-        [forId]: { xp: newXp, level: newLevel },
-      };
-      const prevCoins = d.coinBalances?.[forId] ?? 0;
-      const nextBalances = {
-        ...(d.coinBalances || {}),
-        [forId]: prevCoins + coinGain,
-      };
-      const ledgerEntry = {
-        id: `quest:${quest.id}:${forId}:${at}`,
-        memberId: forId,
-        delta: coinGain,
-        reason: 'quest' as const,
-        label: quest.title,
-        refId: quest.id,
-        byId: currentUser.id,
-        at,
-        weekId,
-      };
-      let result: FamilyData = {
-        ...d,
-        chores: (d.chores || []).map((c) =>
-          c.id === quest.id
-            ? {
-                ...c,
-                status: c.repeatable !== false ? ('open' as const) : ('done' as const),
-                submittedById: undefined,
-                submittedAt: undefined,
-                approvedForId: forId,
-                approvedById: currentUser.id,
-                approvedAt: at,
-                rewardMinutes: 0,
-                lastCompletedAt: at,
-                lastCompletedById: forId,
-              }
-            : c,
-        ),
-        memberProgress: nextProgress,
-        coinBalances: nextBalances,
-        coinLedger: [ledgerEntry, ...(d.coinLedger || [])].slice(0, 200),
-      };
-      result = recordWeekdayCompletion(result, forId, new Date(at), quest.submittedAt);
-      return result;
-    });
-  };
-
-  const rejectQuestHome = (quest: Quest) => {
-    if (!isParent) return;
-    update((d) => ({
-      ...d,
-      chores: (d.chores || []).map((c) =>
-        c.id === quest.id
-          ? {
-              ...c,
-              status: 'open' as const,
-              submittedById: undefined,
-              submittedAt: undefined,
-            }
-          : c,
-      ),
-    }));
-  };
 
 
   const cards: { icon: typeof Calendar; label: string; value: number; color: string; view: ViewId }[] = [
@@ -838,27 +716,16 @@ export function Dashboard() {
 
                   <div className="rounded-xl border border-border bg-inset/50 p-3">
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
-                      {isParent ? 'Chores to approve' : 'Chores'}
+                      {isParent ? 'Coins to approve' : 'My coins'}
                     </p>
-                    {myChores.length === 0 ? (
-                      <p className="text-sm text-muted">{isParent ? 'None waiting.' : 'None open.'}</p>
+                    {isParent ? (
+                      <button type="button" className="text-sm text-fg hover:text-accent text-left" onClick={() => setView('todos')}>
+                        {claimsPending.length === 0 ? 'None waiting.' : `${claimsPending.length} waiting for approval →`}
+                      </button>
                     ) : (
-                      <ul className="space-y-2">
-                        {myChores.slice(0, 3).map((c) => (
-                          <li key={c.id} className="text-fg">
-                            <p className="text-sm">{c.title}{c.status === 'pending' ? <span className="text-muted"> · pending</span> : ''}</p>
-                            {isParent && c.status === 'pending' && (
-                              <div className="flex gap-1.5 mt-1">
-                                <Button size="sm" className="!px-2 !py-1 text-xs" onClick={() => approveQuestHome(c)}>Approve</Button>
-                                <Button size="sm" variant="ghost" className="!px-2 !py-1 text-xs" onClick={() => rejectQuestHome(c)}>Reject</Button>
-                              </div>
-                            )}
-                            {!isParent && (c.status === 'open' || !c.status) && (
-                              <Button size="sm" variant="secondary" className="!px-2 !py-1 text-xs mt-1" onClick={() => submitQuestHome(c)}>Done</Button>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
+                      <button type="button" className="text-sm text-fg hover:text-accent text-left" onClick={() => setView('shop')}>
+                        🪙 {coinBalances[myId] ?? 0} · Shop →
+                      </button>
                     )}
                   </div>
 
@@ -903,91 +770,17 @@ export function Dashboard() {
       />
     ),
     chorequest: (
-      <ChoreQuestHomeCard
+      <CoinsHomeCard
         isParent={isParent}
-        currentUser={currentUser}
         myId={myId}
-        chores={chores}
         kids={kids}
-        pendingForParents={pendingForParents}
-        myPending={myPending}
-        openCount={openCount}
-        progressMap={progressMap}
         coinBalances={coinBalances}
         screenTimeMap={screenTimeMap}
-        redemptions={data.redemptions}
-        weekState={data.weekState}
-        cq={cq}
+        pendingCount={claimsPending.length}
         getMember={getMember}
-        onOpenChores={() => setView('chores')}
-        onApprove={approveQuestHome}
+        onOpenShop={() => setView('shop')}
       />
     ),
-    chores: (
-      <Card className="h-full flex flex-col">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-fg flex items-center gap-2 text-lg">
-            <Sword className="w-4 h-4 text-accent" />
-            {isParent ? 'Chores to approve' : 'My quests'}
-          </h2>
-          <button type="button" onClick={() => setView('chores')} className="text-xs text-accent">
-            Board →
-          </button>
-        </div>
-        {myChores.length === 0 ? (
-          <p className="text-sm text-muted py-4 text-center flex-1 flex items-center justify-center">
-            {isParent ? 'No quests waiting for approval.' : 'No open quests — check back soon.'}
-          </p>
-        ) : (
-          <div className="max-h-72 overflow-y-auto space-y-2 flex-1 min-h-0">
-            {myChores.map((c) => {
-              const submitter = c.submittedById ? getMember(c.submittedById) : undefined;
-              return (
-                <div
-                  key={c.id}
-                  className="p-3 rounded-xl border border-border bg-inset/50 space-y-2"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-medium text-sm text-fg">{c.title}</p>
-                      <p className="text-xs text-muted mt-0.5">
-                        {c.status === 'pending'
-                          ? submitter
-                            ? `${submitter.name} finished this`
-                            : 'Pending approval'
-                          : 'Open'}
-                        {(c.xp || c.coins) ? ` · +${c.xp ?? 0} XP · +${c.coins ?? 0}c` : ''}
-                      </p>
-                    </div>
-                    {submitter && c.status === 'pending' && <Avatar {...submitter} size="sm" />}
-                  </div>
-                  {isParent && c.status === 'pending' && (
-                    <div className="flex gap-2">
-                      <Button size="sm" className="flex-1" onClick={() => approveQuestHome(c)}>
-                        <Check className="w-3.5 h-3.5 mr-1" />
-                        Approve
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => rejectQuestHome(c)}>
-                        <X className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                  {!isParent && c.status === 'open' && (
-                    <Button size="sm" variant="secondary" className="w-full" onClick={() => submitQuestHome(c)}>
-                      I finished this
-                    </Button>
-                  )}
-                  {!isParent && c.status === 'pending' && c.submittedById === myId && (
-                    <p className="text-xs text-amber-600">Waiting for a parent…</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </Card>
-    ),
-
     shopping: (
       <Card className="h-full flex flex-col">
         <div className="flex items-center justify-between mb-3">
@@ -1124,96 +917,9 @@ export function Dashboard() {
       />
     ),
 
-    school: (() => {
-      const today = schoolLocalDate();
-      const focusId =
-        currentUser?.role === 'kid'
-          ? currentUser.id
-          : data.members.find((m) => m.role === 'kid')?.id;
-      if (!focusId) {
-        return (
-          <Card className="!p-4">
-            <h2 className="font-semibold text-fg mb-1 flex items-center gap-1.5 text-lg">
-              <GraduationCap className="w-4 h-4 text-accent" /> School
-            </h2>
-            <p className="text-sm text-muted">Add a kid profile to plan school days.</p>
-          </Card>
-        );
-      }
-      const blocks = blocksForKidDate(data, focusId, today);
-      const state = dayCompletionState(data, focusId, today);
-      const streak = data.studyStreaks?.[focusId]?.current ?? 0;
-      const pending = (data.studyBlocks || []).filter((b) => b.status === 'pending');
-      const openBlocks = blocks.filter((b) => b.status === 'open' || b.status === 'pending');
-      return (
-        <Card className="!p-4 space-y-2 h-full flex flex-col">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold text-fg flex items-center gap-1.5 text-lg">
-              <GraduationCap className="w-4 h-4 text-accent" />
-              School today
-            </h2>
-            <button
-              type="button"
-              className="text-xs text-accent hover:underline"
-              onClick={() => setView('school')}
-            >
-              Open
-            </button>
-          </div>
-          {streak > 0 && (
-            <p className="text-[11px] text-amber-600 font-medium">{streak}-day school streak</p>
-          )}
-          {isParent && pending.length > 0 && (
-            <p className="text-xs text-accent">{pending.length} waiting for approval</p>
-          )}
-          {blocks.length === 0 ? (
-            <p className="text-sm text-muted flex-1">Nothing scheduled today.</p>
-          ) : (
-            <ul className="space-y-1.5 flex-1 min-h-0">
-              {blocks.slice(0, 5).map((b) => (
-                <li
-                  key={b.id}
-                  className="flex items-center justify-between gap-2 text-sm rounded-lg border border-border px-2 py-1.5 bg-inset/40"
-                >
-                  <span className={cn('truncate', b.status === 'done' && 'line-through text-muted')}>
-                    {b.choicePool ? '◇ ' : ''}
-                    {b.title}
-                  </span>
-                  {b.status === 'open' && (currentUser?.role === 'kid' || isParent) && (
-                    <Button
-                      size="sm"
-                      className="!py-0.5 !px-2 text-xs shrink-0"
-                      onClick={() =>
-                        currentUser &&
-                        update((d) => completeStudyBlock(d, b.id, currentUser.id))
-                      }
-                    >
-                      Done
-                    </Button>
-                  )}
-                  {b.status === 'pending' && (
-                    <span className="text-[10px] text-accent shrink-0">Pending</span>
-                  )}
-                  {b.status === 'done' && (
-                    <span className="text-[10px] text-muted shrink-0">✓</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {blocks.length > 0 && (
-            <p className="text-[11px] text-muted">
-              {state.doneCount}/{state.totalNeeded || blocks.length} toward day complete
-              {openBlocks.length === 0 && state.complete ? ' · Day complete!' : ''}
-            </p>
-          )}
-        </Card>
-      );
-    })(),
-
     screentimer: rows.some((r) => r.includes('chorequest')) ? (
       <Card className="!p-4 text-sm text-muted">
-        Screen timer lives on the <span className="text-fg font-medium">back of ChoreQuest</span>
+        Screen timer lives on the <span className="text-fg font-medium">back of the Coins card</span>
         — use the <span className="text-fg font-medium">Flip to Timer</span> control on that card.
         Hide this card in homescreen settings if you don&apos;t need the reminder.
       </Card>

@@ -19,10 +19,8 @@ export const HOMESCREEN_WIDGETS = [
   'digest',
   'events',
   'todos',
-  'chores',
   'shopping',
   'journal',
-  'school',
   'weather',
   'screentimer',
   'look',
@@ -65,7 +63,7 @@ export const DEFAULT_HOMESCREEN_ROWS: HomescreenRow[] = [
   ['presence'],
   ['digest'],
   ['events', 'todos'],
-  ['chores', 'shopping'],
+  ['shopping'],
   ['journal'],
   ['weather'],
   ['screentimer'],
@@ -118,7 +116,7 @@ function rowsFromLegacyOrder(order: string[]): HomescreenRow[] {
       .map((id) => ({
         id,
         span:
-          id === 'events' || id === 'todos' || id === 'chores' || id === 'shopping'
+          id === 'events' || id === 'todos' || id === 'shopping'
             ? ('half' as const)
             : ('full' as const),
       })),

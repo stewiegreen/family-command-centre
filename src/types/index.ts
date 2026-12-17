@@ -1,12 +1,13 @@
 export type Role = 'parent' | 'kid' | 'media';
 export type Priority = 'low' | 'medium' | 'high';
-export type ViewId = 'dashboard' | 'calendar' | 'todos' | 'chores' | 'school' | 'shopping' | 'recipes' | 'notes' | 'journal' | 'messages' | 'media' | 'comics' | 'themestudio' | 'play' | 'shop' | 'rates' | 'settings' | 'coinmath';
+export type ViewId = 'dashboard' | 'calendar' | 'todos' | 'shopping' | 'recipes' | 'notes' | 'journal' | 'messages' | 'media' | 'comics' | 'themestudio' | 'play' | 'shop' | 'rates' | 'settings';
 export type SyncStatus = 'local' | 'connecting' | 'live' | 'error' | 'auth';
 export type ChoreCadence = 'daily' | 'weekly' | 'once'; // legacy
 export type ChoreStatus = 'open' | 'pending' | 'done';
 export type QuestDifficulty = 'easy' | 'medium' | 'epic';
 export type QuestStatus = 'open' | 'pending' | 'done';
 export type CoinReason =
+  | 'task'
   | 'quest'
   | 'streak_chest'
   | 'interest'
@@ -119,6 +120,20 @@ export type TodoStatus = 'todo' | 'doing' | 'done';
 /** How a todo repeats after completion (independent of ChoreQuest). */
 export type TodoRecurrence = 'none' | 'daily' | 'weekly' | 'monthly' | 'every_n_days';
 
+/** A completed coin task waiting for (or past) parent approval. */
+export interface RewardClaim {
+  id: string;
+  todoId: string;
+  title: string;
+  coins: number;
+  /** Kid who gets the coins. */
+  memberId: string;
+  submittedAt: string;
+  status: 'pending' | 'approved' | 'rejected';
+  decidedAt?: string;
+  decidedById?: string;
+}
+
 export interface Todo {
   id: string;
   text: string;
@@ -140,6 +155,8 @@ export interface Todo {
    * When set, the task shows XP/Treasure and completing the todo can submit the quest.
    */
   questId?: string;
+  /** Coins paid when a parent approves this task as done. Parent-set only. */
+  coins?: number;
   /** Repeat rule. Omitted / 'none' = one-shot. */
   recurrence?: TodoRecurrence;
   /** For every_n_days — default 2 when that rule is selected. */
@@ -696,6 +713,10 @@ export interface FamilyData {
   todos: Todo[];
   /** Quest board (legacy field name `chores`). */
   chores: Quest[];
+  /** Coin-task completions awaiting parent approval (newest first). */
+  rewardClaims?: RewardClaim[];
+  /** Set once legacy ChoreQuest data has been converted to coin tasks. */
+  questsMigrated?: boolean;
   shopping: ShoppingItem[];
   /** Manual recipe book (Phase A). */
   recipes?: Recipe[];

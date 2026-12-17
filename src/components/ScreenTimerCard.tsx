@@ -291,7 +291,7 @@ export function ScreenTimerCard() {
             <Play className="w-3.5 h-3.5" /> Start · spend {Math.floor(mins)}m
           </Button>
           {bal <= 0 && (
-            <p className="text-xs text-warn">No minutes in the bank — earn some in ChoreQuest first.</p>
+            <p className="text-xs text-warn">No minutes in the bank — earn coins on tasks, then buy some in the Shop.</p>
           )}
         </div>
       )}

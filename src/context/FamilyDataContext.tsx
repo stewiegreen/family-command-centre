@@ -10,6 +10,7 @@
 // for the connection/identity piece, and AppContext.tsx for the
 // backward-compatible combined useApp() hook.
 
+import { guardKidChanges } from '../lib/taskCoins';
 import {
   createContext,
   useCallback,
@@ -367,7 +368,10 @@ export function FamilyDataProvider({ children }: { children: ReactNode }) {
   const update = useCallback(
     (updater: FamilyData | ((prev: FamilyData) => FamilyData)) => {
       setData((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
+        const rawNext = typeof updater === 'function' ? updater(prev) : updater;
+        // Kids can never add/change task coins, decide claims or raise balances.
+        const actor = rawNext.members.find((m) => m.id === prev.settings.currentUserId);
+        const next = guardKidChanges(prev, rawNext, !actor || actor.role === 'parent');
         // Keep profile override if set; otherwise stay on auth-linked member.
         const auth = getFirebaseAuth();
         const override = sessionStorage.getItem(PROFILE_OVERRIDE_KEY);

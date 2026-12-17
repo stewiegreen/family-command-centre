@@ -1,3 +1,4 @@
+import { migrateQuestsToTasks } from './taskCoins';
 import type { FamilyData, Member, Settings } from '../types';
 import { migrateChoreToQuest, ensureProgress, ensureRewardCatalog, ensureQuestCatalog } from './quest';
 
@@ -81,7 +82,7 @@ export function migratePayload(p: Partial<FamilyData>): FamilyData {
     ...t,
     createdById: t.createdById || t.memberId,
   }));
-  return {
+  const normalised: FamilyData = {
     ...DEFAULT_DATA,
     ...p,
     settings: { ...DEFAULT_SETTINGS, ...(p.settings || {}) },
@@ -162,4 +163,5 @@ export function migratePayload(p: Partial<FamilyData>): FamilyData {
     weekState: p.weekState,
     choreQuest: p.choreQuest,
   };
+  return migrateQuestsToTasks(normalised);
 }

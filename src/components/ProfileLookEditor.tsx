@@ -533,10 +533,10 @@ function LookEditorBody({
       {(!unlockAvatarFlair || !unlockNameFlair) && (
         <p className="text-xs text-muted border-t border-border pt-2">
           {!unlockAvatarFlair && !unlockNameFlair
-            ? 'Unlock Avatar flair and Name flair in the ChoreQuest shop.'
+            ? 'Unlock Avatar flair and Name flair in the Shop.'
             : !unlockAvatarFlair
-              ? 'Unlock Avatar flair in the ChoreQuest shop for frame shapes and glow colours.'
-              : 'Unlock Name flair in the ChoreQuest shop for a custom title under your name.'}
+              ? 'Unlock Avatar flair in the Shop for frame shapes and glow colours.'
+              : 'Unlock Name flair in the Shop for a custom title under your name.'}
         </p>
       )}
 

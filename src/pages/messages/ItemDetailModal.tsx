@@ -7,13 +7,12 @@
 // task/shopping item done) and an "Open in <page>" escape hatch for
 // anything that needs the full editor (events, notes, quest approval).
 
-import { Calendar, ListTodo, MapPin, Pin, ShoppingCart, StickyNote, Swords, Tag } from 'lucide-react';
+import { Calendar, ListTodo, MapPin, Pin, ShoppingCart, StickyNote, Tag } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Avatar } from '../../components/ui/Avatar';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { cn } from '../../lib/cn';
-import { DIFFICULTY_REWARDS } from '../../lib/quest';
 import type { MessageAttachment, ViewId } from '../../types';
 
 function fmtDateTime(iso?: string, allDay?: boolean): string {
@@ -53,7 +52,7 @@ export function ItemDetailModal({
   onClose: () => void;
   onOpenSource: (view: ViewId) => void;
 }) {
-  const { data, update, isParent } = useApp();
+  const { data, update } = useApp();
   if (!attachment) return null;
 
   const openSource = (view: ViewId) => {
@@ -85,7 +84,6 @@ export function ItemDetailModal({
         </Modal>
       );
     }
-    const linkedQuest = todo.questId ? data.chores.find((c) => c.id === todo.questId) : undefined;
     return (
       <Modal open onClose={onClose} title="Task">
         <div className="space-y-4">
@@ -109,14 +107,9 @@ export function ItemDetailModal({
           <Field label="Assigned to">
             <MemberChip id={todo.memberId} />
           </Field>
-          {linkedQuest && (
-            <Field label="Linked quest">
-              <span className="inline-flex items-center gap-1.5">
-                <Swords className="w-3.5 h-3.5 text-accent" />
-                {linkedQuest.title} · +{linkedQuest.xp} XP · +{linkedQuest.coins} coins
-              </span>
-            </Field>
-          )}
+          {todo.coins ? (
+            <Field label="Coins reward">🪙 {todo.coins}</Field>
+          ) : null}
           <div className="flex gap-2 pt-2">
             <Button
               size="sm"
@@ -300,47 +293,14 @@ export function ItemDetailModal({
     );
   }
 
-  // quest
-  const quest = data.chores.find((c) => c.id === attachment.id);
-  if (!quest) {
-    return (
-      <Modal open onClose={onClose} title="Quest">
-        {notFound('chores', <Swords className="w-5 h-5" />, 'quest')}
-      </Modal>
-    );
-  }
-  const diffMeta = DIFFICULTY_REWARDS[quest.difficulty] || DIFFICULTY_REWARDS.medium;
+  // quest (legacy attachment from before coins-for-tasks: read-only)
   return (
     <Modal open onClose={onClose} title="Quest">
-      <div className="space-y-4">
-        <p className="text-base font-semibold text-fg">{quest.title}</p>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Difficulty">
-            {diffMeta.emoji} {diffMeta.label}
-          </Field>
-          <Field label="Reward">+{quest.xp} XP · +{quest.coins} coins</Field>
-          <Field label="Status">
-            <span className="capitalize">{quest.status}</span>
-          </Field>
-        </div>
-        {quest.submittedById && quest.status === 'pending' && (
-          <Field label="Waiting on approval from">
-            <MemberChip id={quest.submittedById} />
-          </Field>
-        )}
-        {quest.approvedForId && quest.status === 'done' && (
-          <Field label="Approved for">
-            <MemberChip id={quest.approvedForId} />
-          </Field>
-        )}
-        {!isParent && quest.status === 'pending' && (
-          <p className="text-xs text-muted">A parent needs to approve this in Chores.</p>
-        )}
-        <div className="pt-2">
-          <Button size="sm" variant="ghost" onClick={() => openSource('chores')}>
-            Open in Chores
-          </Button>
-        </div>
+      <div className="space-y-3">
+        <p className="text-base font-semibold text-fg">{attachment.title}</p>
+        <p className="text-xs text-muted">
+          Quests have been replaced by tasks with coin rewards, so this older item can no longer be opened.
+        </p>
       </div>
     </Modal>
   );

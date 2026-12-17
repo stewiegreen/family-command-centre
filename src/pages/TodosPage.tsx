@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Plus, Trash2, GripVertical, Pencil, Check, CheckSquare, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { RewardClaims } from './tasks/RewardClaims';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { Input } from '../components/ui/Input';
 import type { Priority, Todo, TodoRecurrence, TodoStatus } from '../types';
-import { applyTodoStatus, findQuestForTodo, todoStatusOf } from '../lib/todoQuest';
+import { applyTodoStatus, cleanCoins, todoStatusOf } from '../lib/taskCoins';
 import { actingMemberId } from '../lib/actingMember';
 import { isRecurringTodo, recurrenceLabel, TODO_RECURRENCE_OPTIONS } from '../lib/todoRecurrence';
 import { cn } from '../lib/cn';
@@ -55,6 +56,7 @@ type EditDraft = {
   memberId: string;
   recurrence: TodoRecurrence;
   recurrenceInterval: number;
+  coins: string;
 };
 
 export function TodosPage() {
@@ -67,8 +69,8 @@ export function TodosPage() {
   const [dueAt, setDueAt] = useState('');
   const [assignId, setAssignId] = useState(myId);
   const [composerOpen, setComposerOpen] = useState(false);
-  /** Optional reusable ChoreQuest linked to this task. Completing the todo submits it. */
-  const [questId, setQuestId] = useState('');
+  /** Coins paid on parent approval — parents only. */
+  const [coins, setCoins] = useState('');
   const [recurrence, setRecurrence] = useState<TodoRecurrence>('none');
   const [recurrenceInterval, setRecurrenceInterval] = useState(2);
 
@@ -87,7 +89,7 @@ export function TodosPage() {
   const openAdd = () => {
     setText('');
     setDueAt('');
-    setQuestId('');
+    setCoins('');
     setRecurrence('none');
     setRecurrenceInterval(2);
     setPriority('medium');
@@ -108,11 +110,6 @@ export function TodosPage() {
   const list = useMemo(
     () => data.todos.filter((t) => t.memberId === listId),
     [data.todos, listId],
-  );
-
-  const openQuests = useMemo(
-    () => (data.chores || []).filter((q) => q.status === 'open'),
-    [data.chores],
   );
 
   const byStatus = useMemo(() => {
@@ -141,6 +138,7 @@ export function TodosPage() {
       memberId: t.memberId,
       recurrence: t.recurrence || 'none',
       recurrenceInterval: t.recurrenceInterval || 2,
+      coins: t.coins ? String(t.coins) : '',
     });
   };
 
@@ -154,8 +152,15 @@ export function TodosPage() {
       ...d,
       todos: d.todos.map((t) => {
         if (t.id !== edit.id) return t;
+        // Kids keep whatever coins the parent set; only parents may change them.
+        const newOwner = isParent ? edit.memberId : t.memberId;
+        const ownerIsKid = d.members.find((m) => m.id === newOwner)?.role === 'kid';
+        const nextCoins = isParent ? (ownerIsKid ? cleanCoins(edit.coins) : undefined) : t.coins;
+        const { coins: _old, ...base } = t;
+        void _old;
         return {
-          ...t,
+          ...base,
+          ...(nextCoins ? { coins: nextCoins } : {}),
           text: trimmed,
           priority: edit.priority,
           dueAt: edit.dueAt ? new Date(edit.dueAt).toISOString() : undefined,
@@ -182,42 +187,33 @@ export function TodosPage() {
     const memberId = isParent ? assignId : myId;
     const todoId = crypto.randomUUID();
     const due = dueAt ? new Date(dueAt).toISOString() : undefined;
-    const linkedQuestId = questId || undefined;
-    update((d) => {
-      // Only attach todoId on the board quest if nothing else owns it yet.
-      // Multiple todos may link the same generic quest; applyTodoStatus forks
-      // extra pending instances when the shared row is already claimed.
-      const chores = linkedQuestId
-        ? (d.chores || []).map((q) =>
-            q.id === linkedQuestId && !q.todoId ? { ...q, todoId } : q,
-          )
-        : d.chores;
-      return {
-        ...d,
-        chores,
-        todos: [
-          {
-            id: todoId,
-            text: trimmed,
-            memberId,
-            createdById: myId,
-            completed: false,
-            status: 'todo' as const,
-            priority,
-            createdAt: new Date().toISOString(),
-            dueAt: due,
-            questId: linkedQuestId,
-            recurrence: recurrence === 'none' ? undefined : recurrence,
-            recurrenceInterval:
-              recurrence === 'every_n_days' ? Math.max(1, recurrenceInterval) : undefined,
-          },
-          ...d.todos,
-        ],
-      };
-    });
+    // Only parents can attach coins, and only to a kid's task.
+    const assignee = data.members.find((m) => m.id === memberId);
+    const taskCoins = isParent && assignee?.role === 'kid' ? cleanCoins(coins) : undefined;
+    update((d) => ({
+      ...d,
+      todos: [
+        {
+          id: todoId,
+          text: trimmed,
+          memberId,
+          createdById: myId,
+          completed: false,
+          status: 'todo' as const,
+          priority,
+          createdAt: new Date().toISOString(),
+          dueAt: due,
+          ...(taskCoins ? { coins: taskCoins } : {}),
+          recurrence: recurrence === 'none' ? undefined : recurrence,
+          recurrenceInterval:
+            recurrence === 'every_n_days' ? Math.max(1, recurrenceInterval) : undefined,
+        },
+        ...d.todos,
+      ],
+    }));
     setText('');
     setDueAt('');
-    setQuestId('');
+    setCoins('');
     setRecurrence('none');
     setRecurrenceInterval(2);
     setComposerOpen(false);
@@ -349,32 +345,27 @@ export function TodosPage() {
             />
           </div>
 
-          <div>
-            <label className="text-xs text-muted mb-1 block">ChoreQuest (optional)</label>
-            <select
-              value={questId}
-              onChange={(e) => {
-                const id = e.target.value;
-                const picked = openQuests.find((q) => q.id === id);
-                const previous = openQuests.find((q) => q.id === questId);
-                setQuestId(id);
-                // The quest's title becomes the task text; unpicking clears it if untouched
-                if (picked) setText(picked.title);
-                else if (previous && text === previous.title) setText('');
-              }}
-              className="w-full bg-input border border-border-strong rounded-xl px-3 py-2.5 text-sm text-fg"
-            >
-              <option value="">No ChoreQuest</option>
-              {openQuests.map((q) => (
-                <option key={q.id} value={q.id}>
-                  ⚔️ {q.title} · +{q.xp} XP · +{q.coins}c
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-muted mt-1">
-              Select an existing open quest. Completing this task will submit it for approval.
-            </p>
-          </div>
+          {isParent && data.members.find((m) => m.id === assignId)?.role === 'kid' && (
+            <div>
+              <label htmlFor="task-coins" className="text-xs text-muted mb-1 block">
+                Coins reward (optional)
+              </label>
+              <input
+                id="task-coins"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={9999}
+                value={coins}
+                onChange={(e) => setCoins(e.target.value)}
+                placeholder="0 = no coins"
+                className="w-full bg-input border border-border-strong rounded-xl px-3 py-2.5 text-sm text-fg"
+              />
+              <p className="text-[11px] text-muted mt-1">
+                Paid when you approve the task after it's marked done.
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -465,6 +456,8 @@ export function TodosPage() {
           </div>
         </div>
       </Modal>
+
+      <RewardClaims className="shrink-0" />
 
       {/* Kanban columns */}
       <div className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden -mx-4 px-4 lg:mx-0 lg:px-0">
@@ -566,6 +559,20 @@ export function TodosPage() {
                               </select>
                             </div>
                           )}
+                          {isParent && (
+                            <div>
+                              <label className="text-[10px] text-muted mb-0.5 block">Coins reward</label>
+                              <input
+                                type="number"
+                                min={0}
+                                max={9999}
+                                value={edit.coins}
+                                onChange={(e) => setEdit({ ...edit, coins: e.target.value })}
+                                placeholder="0"
+                                className="w-full bg-input border border-border-strong rounded-lg px-2 py-1.5 text-xs text-fg"
+                              />
+                            </div>
+                          )}
                           <div className="flex items-center justify-end gap-1.5 pt-0.5">
                             <button
                               type="button"
@@ -634,17 +641,11 @@ export function TodosPage() {
                                   ↻ {recurrenceLabel(t)}
                                 </span>
                               )}
-                              {(() => {
-                                const q = findQuestForTodo(data, t);
-                                if (!q) return null;
-                                return (
-                                  <span className="text-[11px] font-medium text-accent">
-                                    ⚔ +{q.xp} XP · +{q.coins}c
-                                    {q.status === 'pending' ? ' · pending' : ''}
-                                    {q.status === 'done' ? ' · claimed' : ''}
-                                  </span>
-                                );
-                              })()}
+                              {t.coins ? (
+                                <span className="text-[11px] font-medium text-amber-600">
+                                  🪙 +{t.coins} coins
+                                </span>
+                              ) : null}
                             </div>
                             {/* Mobile-friendly status chips */}
                             <div className="flex flex-wrap gap-1 mt-2 lg:hidden">

@@ -1053,7 +1053,6 @@ export function MessagesPage() {
                       ['event', 'Event', Calendar],
                       ['note', 'Note', StickyNote],
                       ['shopping', 'Shopping', ShoppingCart],
-                      ['quest', 'Quest', Swords],
                     ] as const
                   ).map(([type, label, Icon]) => (
                     <button
@@ -1157,27 +1156,6 @@ export function MessagesPage() {
                       }
                     >
                       <div className="font-medium text-sm">{s.text}</div>
-                    </button>
-                  ))}
-              {shareType === 'quest' &&
-                data.chores
-                  .filter((q) => q.status === 'open' || q.status === 'pending')
-                  .slice(0, 40)
-                  .map((q) => (
-                    <button
-                      key={q.id}
-                      type="button"
-                      className="w-full text-left rounded-xl border border-border px-3 py-2 hover:bg-nav-hover"
-                      onClick={() =>
-                        void shareAttachment({
-                          type: 'quest',
-                          id: q.id,
-                          title: q.title,
-                          subtitle: `+${q.xp} XP · +${q.coins} coins`,
-                        })
-                      }
-                    >
-                      <div className="font-medium text-sm">{q.title}</div>
                     </button>
                   ))}
               {shareType && (

@@ -1,4 +1,4 @@
-/** Cosmetics kids unlock via the ChoreQuest shop. */
+/** Cosmetics kids unlock via the Shop. */
 
 export const NAME_FLAIR_MAX = 24;
 

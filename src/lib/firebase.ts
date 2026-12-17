@@ -325,6 +325,8 @@ export async function cloudWrite(familyId: string, data: FamilyData): Promise<vo
     events: data.events || [],
     todos: data.todos || [],
     chores: data.chores || [],
+    rewardClaims: (data.rewardClaims || []).slice(0, 300),
+    questsMigrated: data.questsMigrated ?? false,
     shopping: data.shopping || [],
     recipes: data.recipes || [],
     presence: data.presence || {},

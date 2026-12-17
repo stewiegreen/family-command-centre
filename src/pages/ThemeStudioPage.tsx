@@ -411,7 +411,7 @@ export function ThemeStudioPage() {
         </div>
         <h1 className="text-xl font-semibold text-fg">Theme Studio locked</h1>
         <p className="text-sm text-muted">
-          Unlock Theme Studio in the ChoreQuest shop to design your own colours.
+          Unlock Theme Studio in the Shop to design your own colours.
         </p>
         <Button onClick={() => setView('shop')}>Go to Shop</Button>
       </div>

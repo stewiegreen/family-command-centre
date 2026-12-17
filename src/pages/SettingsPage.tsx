@@ -1106,27 +1106,16 @@ export function SettingsPage() {
     
       {isParent && (
         <Card className="p-4 space-y-2">
-          <h2 className="text-sm font-bold text-fg">ChoreQuest rates</h2>
+          <h2 className="text-sm font-bold text-fg">Adjust coins &amp; screen time</h2>
           <p className="text-xs text-muted leading-relaxed">
-            Streaks, interest, inspection bonuses and quest rewards. Also lets you adjust a kid's XP, coins or screen time by hand.
+            Fix a mistake or give a one-off bonus: add or remove a kid's coins or screen minutes by hand.
           </p>
           <Button type="button" size="sm" onClick={() => setView('rates')}>
-            Open rates
+            Open adjustments
           </Button>
         </Card>
       )}
 
-      {isParent && (
-        <Card className="p-4 space-y-2 border-dashed border-amber-500/40">
-          <h2 className="text-sm font-bold text-fg">Coin math (temporary debug)</h2>
-          <p className="text-xs text-muted leading-relaxed">
-            See stored Treasure balances vs the coin ledger, totals by reason, and drift when numbers look wrong.
-          </p>
-          <Button type="button" size="sm" onClick={() => setView('coinmath')}>
-            Open coin math
-          </Button>
-        </Card>
-      )}
 
 </div>
   );

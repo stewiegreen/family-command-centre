@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { ensureRewardCatalog } from '../lib/quest';
 import { PendingRewards } from './chores/PendingRewards';
 import { ShopTab } from './chores/ShopTab';
+import { ScreenTimePanel } from './chores/ScreenTimePanel';
 
 export function ShopPage() {
   const { data, update } = useApp();
@@ -26,6 +27,7 @@ export function ShopPage() {
         Shop
       </h1>
       <PendingRewards />
+      <ScreenTimePanel />
       <ShopTab />
     </div>
   );
