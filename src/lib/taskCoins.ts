@@ -14,6 +14,27 @@ const newId = () =>
     ? crypto.randomUUID()
     : `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
+/**
+ * Timing bonus, judged when the task is marked done:
+ *  on or before the due time → 2×; after it but the same day → 1×;
+ *  any later (next day or beyond) → 0.5×. No due date → 1×.
+ */
+export function coinMultiplier(dueAt: string | undefined, doneAt: Date = new Date()): number {
+  if (!dueAt) return 1;
+  const due = new Date(dueAt);
+  if (isNaN(due.getTime())) return 1;
+  if (doneAt.getTime() <= due.getTime()) return 2;
+  const sameDay =
+    doneAt.getFullYear() === due.getFullYear() &&
+    doneAt.getMonth() === due.getMonth() &&
+    doneAt.getDate() === due.getDate();
+  return sameDay ? 1 : 0.5;
+}
+
+export function multiplierLabel(m?: number): string {
+  return m === 2 ? '2× on time' : m === 0.5 ? '0.5× late' : m === 1 ? '1× same day' : '';
+}
+
 /** Coin amounts are whole numbers between 0 and 9999. */
 export function cleanCoins(n: unknown): number | undefined {
   const v = Math.floor(Number(n));
@@ -70,12 +91,15 @@ export function applyTodoStatus(
   const coins = cleanCoins(todo.coins);
   if (completed && prev !== 'done' && coins) {
     const memberId = coinRecipient(data, todo, opts?.actorId);
+    const mult = coinMultiplier(todo.dueAt, new Date());
     if (memberId) {
       const claim: RewardClaim = {
         id: newId(),
         todoId,
         title: todo.text,
-        coins,
+        coins: Math.max(1, Math.round(coins * mult)),
+        baseCoins: coins,
+        multiplier: mult,
         memberId,
         submittedAt: at,
         status: 'pending',

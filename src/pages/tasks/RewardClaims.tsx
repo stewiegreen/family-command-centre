@@ -1,7 +1,7 @@
 import { Check, Coins, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Avatar } from '../../components/ui/Avatar';
-import { approveClaim, pendingClaims, rejectClaim } from '../../lib/taskCoins';
+import { approveClaim, multiplierLabel, pendingClaims, rejectClaim } from '../../lib/taskCoins';
 import { fireConfetti } from '../../lib/confetti';
 
 /**
@@ -39,6 +39,7 @@ export function RewardClaims({ className = '' }: { className?: string }) {
                 <p className="text-sm text-fg truncate">{c.title}</p>
                 <p className="text-[11px] text-muted">
                   {kid?.name || 'Someone'} · <span className="text-amber-600 font-medium">+{c.coins} coins</span>
+                  {multiplierLabel(c.multiplier) && ` (${c.baseCoins} × ${multiplierLabel(c.multiplier)})`}
                 </p>
               </div>
               {isParent ? (

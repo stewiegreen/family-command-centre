@@ -362,7 +362,7 @@ export function TodosPage() {
                 className="w-full bg-input border border-border-strong rounded-xl px-3 py-2.5 text-sm text-fg"
               />
               <p className="text-[11px] text-muted mt-1">
-                Paid when you approve the task after it's marked done.
+                Paid after you approve it. 2× if done by the due time, 1× if late but the same day, 0.5× after that (1× with no due date).
               </p>
             </div>
           )}
@@ -643,7 +643,7 @@ export function TodosPage() {
                               )}
                               {t.coins ? (
                                 <span className="text-[11px] font-medium text-amber-600">
-                                  🪙 +{t.coins} coins
+                                  🪙 {t.coins} coins{t.dueAt ? ' (2× on time)' : ''}
                                 </span>
                               ) : null}
                             </div>

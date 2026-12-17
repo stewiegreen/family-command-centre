@@ -126,6 +126,10 @@ export interface RewardClaim {
   todoId: string;
   title: string;
   coins: number;
+  /** Coins set on the task, before the timing multiplier. */
+  baseCoins?: number;
+  /** 2 = on time, 1 = same day, 0.5 = later. */
+  multiplier?: number;
   /** Kid who gets the coins. */
   memberId: string;
   submittedAt: string;
