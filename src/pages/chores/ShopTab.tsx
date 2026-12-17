@@ -2,7 +2,7 @@
  * Shop tab — redeem rewards + parent catalog management.
  */
 import { useMemo, useState } from 'react';
-import { Coins, Pencil, ShoppingBag, Trash2 } from 'lucide-react';
+import { Coins, Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -382,10 +382,17 @@ export function ShopTab() {
               <ShoppingBag className="w-4 h-4" />
               Reward shop
             </h2>
-            <p className="text-sm font-semibold text-amber-600 flex items-center gap-1">
-              <Coins className="w-4 h-4" />
-              {myCoins} coins
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="text-sm font-semibold text-amber-600 flex items-center gap-1">
+                <Coins className="w-4 h-4" />
+                {myCoins} coins
+              </p>
+              {isParent && (
+                <Button size="sm" onClick={openShopCreate}>
+                  <Plus className="w-3.5 h-3.5" /> Add reward
+                </Button>
+              )}
+            </div>
           </div>
 
           {activeShop.length === 0 ? (
@@ -556,7 +563,7 @@ export function ShopTab() {
 
           <p className="text-xs text-muted text-center pt-2">
             Screen-time items add minutes to your bank instantly. Spend them above when you watch or play.
-            Other rewards wait in the Vault for a parent.
+            Other rewards wait for a parent to hand over.
           </p>
         </section>
     
