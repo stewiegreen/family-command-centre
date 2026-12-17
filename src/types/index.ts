@@ -1,6 +1,6 @@
 export type Role = 'parent' | 'kid' | 'media';
 export type Priority = 'low' | 'medium' | 'high';
-export type ViewId = 'dashboard' | 'calendar' | 'todos' | 'chores' | 'school' | 'shopping' | 'recipes' | 'notes' | 'journal' | 'messages' | 'media' | 'comics' | 'themestudio' | 'play' | 'settings' | 'coinmath';
+export type ViewId = 'dashboard' | 'calendar' | 'todos' | 'chores' | 'school' | 'shopping' | 'recipes' | 'notes' | 'journal' | 'messages' | 'media' | 'comics' | 'themestudio' | 'play' | 'shop' | 'rates' | 'settings' | 'coinmath';
 export type SyncStatus = 'local' | 'connecting' | 'live' | 'error' | 'auth';
 export type ChoreCadence = 'daily' | 'weekly' | 'once'; // legacy
 export type ChoreStatus = 'open' | 'pending' | 'done';

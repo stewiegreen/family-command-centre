@@ -1105,6 +1105,18 @@ export function SettingsPage() {
       </p>
     
       {isParent && (
+        <Card className="p-4 space-y-2">
+          <h2 className="text-sm font-bold text-fg">ChoreQuest rates</h2>
+          <p className="text-xs text-muted leading-relaxed">
+            Streaks, interest, inspection bonuses and quest rewards. Also lets you adjust a kid's XP, coins or screen time by hand.
+          </p>
+          <Button type="button" size="sm" onClick={() => setView('rates')}>
+            Open rates
+          </Button>
+        </Card>
+      )}
+
+      {isParent && (
         <Card className="p-4 space-y-2 border-dashed border-amber-500/40">
           <h2 className="text-sm font-bold text-fg">Coin math (temporary debug)</h2>
           <p className="text-xs text-muted leading-relaxed">

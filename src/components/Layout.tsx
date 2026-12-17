@@ -1,5 +1,5 @@
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
-import {
+import { Store,
   Home,
   Calendar,
   CheckSquare,
@@ -48,6 +48,7 @@ const NAV: { id: ViewId; label: string; icon: typeof Home }[] = [
   { id: 'calendar', label: 'Calendar', icon: Calendar },
   { id: 'todos', label: 'Tasks', icon: CheckSquare },
   { id: 'chores', label: 'Chores', icon: Sword },
+  { id: 'shop', label: 'Shop', icon: Store },
   { id: 'school', label: 'School', icon: GraduationCap },
   { id: 'shopping', label: 'Shopping', icon: ShoppingCart },
   { id: 'recipes', label: 'Recipes', icon: ChefHat },

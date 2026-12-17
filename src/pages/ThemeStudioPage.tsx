@@ -413,7 +413,7 @@ export function ThemeStudioPage() {
         <p className="text-sm text-muted">
           Unlock Theme Studio in the ChoreQuest shop to design your own colours.
         </p>
-        <Button onClick={() => setView('chores')}>Go to Shop</Button>
+        <Button onClick={() => setView('shop')}>Go to Shop</Button>
       </div>
     );
   }
@@ -553,7 +553,7 @@ export function ThemeStudioPage() {
             <button
               type="button"
               className="text-accent underline"
-              onClick={() => setView('chores')}
+              onClick={() => setView('shop')}
             >
               Theme slot +1
             </button>{' '}
@@ -808,7 +808,7 @@ export function ThemeStudioPage() {
               <button
                 type="button"
                 className="text-accent underline"
-                onClick={() => setView('chores')}
+                onClick={() => setView('shop')}
               >
                 Font vibe packs
               </button>{' '}
@@ -882,7 +882,7 @@ export function ThemeStudioPage() {
             <button
               type="button"
               className="text-accent underline"
-              onClick={() => setView('chores')}
+              onClick={() => setView('shop')}
             >
               Accent packs
             </button>{' '}
@@ -992,7 +992,7 @@ export function ThemeStudioPage() {
               <button
                 type="button"
                 className="text-accent underline"
-                onClick={() => setView('chores')}
+                onClick={() => setView('shop')}
               >
                 unlock Wallpaper packs
               </button>

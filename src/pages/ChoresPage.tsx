@@ -20,7 +20,6 @@ import { formatCountdown } from '../lib/screenTimer';
 import {
   ensureProgress,
   ensureQuestCatalog,
-  ensureRewardCatalog,
   getChoreQuestConfig,
   progressTowardNextLevel,
 } from '../lib/quest';
@@ -37,13 +36,9 @@ import { cn } from '../lib/cn';
 import { fireConfetti } from '../lib/confetti';
 import { QuestFormModal } from './chores/QuestFormModal';
 import { TemplateFormModal } from './chores/TemplateFormModal';
-import { RatesTab } from './chores/RatesTab';
 import { useQuestCatalogActions } from './chores/useQuestCatalogActions';
 import { QuestsTab } from './chores/QuestsTab';
 import { CatalogTab } from './chores/CatalogTab';
-import { ShopTab } from './chores/ShopTab';
-import { VaultTab } from './chores/VaultTab';
-import { BoardTab } from './chores/BoardTab';
 import type { TabId } from './chores/tabTypes';
 
 function newId() {
@@ -60,18 +55,6 @@ export function ChoresPage() {
   const progressMap = data.memberProgress || {};
   const coinBalances = data.coinBalances || {};
   const questCatalog = ensureQuestCatalog(data.questCatalog);
-  const redemptions = data.redemptions || [];
-
-  // Seed shop catalog into family data once if empty
-  useEffect(() => {
-    if (!data.rewardCatalog || data.rewardCatalog.length === 0) {
-      update((d) => {
-        if (d.rewardCatalog && d.rewardCatalog.length > 0) return d;
-        return { ...d, rewardCatalog: ensureRewardCatalog(d.rewardCatalog) };
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const [tab, setTab] = useState<TabId>('quests');
   /** Quest create/edit modal — form fields themselves live inside QuestFormModal. */
@@ -303,23 +286,11 @@ export function ChoresPage() {
   };
 
   const catalogCount = (questCatalog || []).filter((t) => t.active !== false).length;
-  const vaultCount = (redemptions || []).filter((r) =>
-    r.status === 'pending' && (isParent || r.memberId === myId),
-  ).length;
-
   const tabs: { id: TabId; label: string; count?: number }[] = [
     { id: 'quests', label: 'Quests' },
     ...(isParent
       ? [{ id: 'catalog' as const, label: 'Catalog', count: catalogCount }]
       : []),
-    { id: 'shop', label: 'Shop' },
-    {
-      id: 'vault',
-      label: 'Vault',
-      count: vaultCount || undefined,
-    },
-    { id: 'board', label: 'Board' },
-    ...(isParent ? [{ id: 'rates' as const, label: 'Rates' }] : []),
   ];
 
   return (
@@ -696,8 +667,8 @@ export function ChoresPage() {
         </Card>
       )}
 
-      {/* Tabs — evenly spaced, scrollable as a fallback on very narrow screens */}
-      <div className="overflow-x-auto -mx-1 px-1">
+      {/* Tabs (parents only: kids just have Quests) */}
+      {tabs.length > 1 && <div className="overflow-x-auto -mx-1 px-1">
         <div className="flex gap-1 p-1.5 rounded-xl bg-inset border border-border min-w-max sm:min-w-0">
           {tabs.map((t) => (
             <button
@@ -718,7 +689,7 @@ export function ChoresPage() {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* ── QUESTS TAB ─────────────────────────────────────── */}
       {tab === 'quests' && (
@@ -729,25 +700,6 @@ export function ChoresPage() {
       {tab === 'catalog' && isParent && (
         <CatalogTab catalogActions={catalogActions} />
       )}
-
-      {/* ── SHOP TAB ───────────────────────────────────────── */}
-      {tab === 'shop' && (
-        <ShopTab />
-      )}
-
-      {/* ── VAULT TAB ──────────────────────────────────────── */}
-      {tab === 'vault' && (
-        <VaultTab />
-      )}
-
-      {/* ── LEADERBOARD TAB ────────────────────────────────── */}
-      {tab === 'board' && (
-        <BoardTab />
-      )}
-
-
-      {/* ── RATES TAB (parents) ─────────────────────────────── */}
-      {tab === 'rates' && isParent && <RatesTab cq={cq} />}
 
       <TemplateFormModal
         open={catalogActions.catalogEditOpen}

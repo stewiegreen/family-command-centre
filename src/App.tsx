@@ -28,6 +28,8 @@ const MessagesPage = lazy(() => import('./pages/MessagesPage').then((m) => ({ de
 const MediaPage = lazy(() => import('./pages/MediaPage').then((m) => ({ default: m.MediaPage })));
 const ComicsPage = lazy(() => import('./pages/ComicsPage').then((m) => ({ default: m.ComicsPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const ShopPage = lazy(() => import('./pages/ShopPage').then((m) => ({ default: m.ShopPage })));
+const RatesPage = lazy(() => import('./pages/RatesPage').then((m) => ({ default: m.RatesPage })));
 const CoinMathPage = lazy(() => import('./pages/CoinMathPage').then((m) => ({ default: m.CoinMathPage })));
 const ThemeStudioPage = lazy(() => import('./pages/ThemeStudioPage').then((m) => ({ default: m.ThemeStudioPage })));
 const PlayPage = lazy(() => import('./pages/PlayPage').then((m) => ({ default: m.PlayPage })));
@@ -92,6 +94,8 @@ function AppShell() {
             {view === 'calendar' && <CalendarPage />}
             {view === 'todos' && <TodosPage />}
             {view === 'chores' && <ChoresPage />}
+            {view === 'shop' && <ShopPage />}
+            {view === 'rates' && isParent && <RatesPage />}
             {view === 'school' && <SchoolPage />}
             {view === 'shopping' && <ShoppingPage />}
             {view === 'recipes' && <RecipesPage />}

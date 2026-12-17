@@ -6,6 +6,7 @@ export const DEFAULT_NAV_ORDER: ViewId[] = [
   'calendar',
   'todos',
   'chores',
+  'shop',
   'school',
   'shopping',
   'recipes',
