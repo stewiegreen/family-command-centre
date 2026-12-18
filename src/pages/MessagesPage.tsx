@@ -703,7 +703,7 @@ export function MessagesPage() {
                   <Home className="w-5 h-5" />
                 </div>
               ) : (
-                chatPartner && <Avatar {...chatPartner} size="md" />
+                chatPartner && <Avatar {...chatPartner} size="md" profileId={chatPartner.id} />
               )}
               <div className="min-w-0 flex-1">
                 <p className="font-semibold truncate">{isFamilyChat ? 'Family' : chatPartner?.name}</p>
@@ -772,7 +772,7 @@ export function MessagesPage() {
                       )}
                     >
                       <div className={cn('w-8 shrink-0', !showAvatar && 'invisible')}>
-                        {showAvatar && sender && <Avatar {...sender} size="sm" />}
+                        {showAvatar && sender && <Avatar {...sender} size="sm" profileId={sender.id} />}
                       </div>
                       <div className={cn('min-w-0 relative', mine ? 'items-end' : 'items-start')}>
                         <div

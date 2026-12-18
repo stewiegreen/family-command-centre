@@ -719,6 +719,10 @@ export interface FamilyData {
   chores: Quest[];
   /** Coin-task completions awaiting parent approval (newest first). */
   rewardClaims?: RewardClaim[];
+  /** Lifetime game stats per member. */
+  gameStats?: GameStats;
+  /** Public profile pages (about + top-5 favourites) by member id. */
+  profiles?: Record<string, ProfilePage>;
   /** Set once legacy ChoreQuest data has been converted to coin tasks. */
   questsMigrated?: boolean;
   shopping: ShoppingItem[];
@@ -943,6 +947,48 @@ export interface Invite {
   usedAt?: string;
 }
 
+
+/** A favourite picked from the Emby or Komga library. */
+export interface FavoriteItem {
+  src: 'emby' | 'komga';
+  id: string;
+  title: string;
+  year?: number;
+  /** Emby item type, e.g. Movie, Series, MusicAlbum, Audio. */
+  kind?: string;
+  /** Artist / series name shown under the title (music). */
+  sub?: string;
+}
+export type FavoriteKind = 'comics' | 'movies' | 'tv' | 'music';
+/** Public "My page" content for one member. */
+export interface ProfilePage {
+  about?: string;
+  favorites?: Partial<Record<FavoriteKind, FavoriteItem[]>>;
+}
+
+/** Lifetime stats for one member in one game (see lib/gameStats.ts). */
+export interface GameStatEntry {
+  played: number;
+  won: number;
+  lost: number;
+  drawn: number;
+  streak: number;
+  bestStreak: number;
+  /** Daily games: last day (YYYY-MM-DD) a win was recorded, for streaks. */
+  lastWinDay?: string;
+  /** Wordle / Word500: wins by number of guesses used. */
+  dist?: Record<string, number>;
+  /** Word500 total points. */
+  points?: number;
+  /** Versus games: record against each opponent. */
+  vs?: Record<string, { w: number; l: number; d: number }>;
+  /** Recent multiplayer game ids already counted (dedupe). */
+  seen?: string[];
+  lastAt?: string;
+}
+export type GameStatKey = 'wordle' | 'word500' | 'tictactoe' | 'tictactoe_infinite' | 'connect4' | 'battleship';
+/** memberId → game → stats */
+export type GameStats = Record<string, Partial<Record<GameStatKey, GameStatEntry>>>;
 
 /** Live multiplayer games (Firestore subcollection families/{id}/games). */
 export type GameType = 'tictactoe' | 'tictactoe_infinite' | 'connect4' | 'battleship';

@@ -16,6 +16,8 @@ interface AvatarProps {
   avatarFlairId?: string;
   avatarFlairShape?: string;
   avatarFlairColor?: string;
+  /** Member id: tapping the avatar opens that person's profile card. */
+  profileId?: string;
 }
 
 export function Avatar({
@@ -29,6 +31,7 @@ export function Avatar({
   avatarCustomUrl,
   avatarFlairShape,
   avatarFlairColor,
+  profileId,
 }: AvatarProps) {
   const s = { sm: 'w-10 h-10 text-xl', md: 'w-12 h-12 text-2xl', lg: 'w-16 h-16 text-3xl' }[size];
   const shape = avatarFlairShapeClass(avatarFlairShape || 'circle');
@@ -38,9 +41,31 @@ export function Avatar({
   const src = custom || (isAnyPortraitId(avatarPortraitId) ? packSrc : null);
   const useImage = !!src;
 
+  const open = profileId
+    ? (e: React.SyntheticEvent) => {
+        e.stopPropagation();
+        window.dispatchEvent(new CustomEvent('fcc:open-profile', { detail: profileId }));
+      }
+    : undefined;
+
   return (
     <div
+      {...(open
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            'aria-label': `${name || 'Member'}'s page`,
+            onClick: open,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                open(e);
+              }
+            },
+          }
+        : {})}
       className={cn(
+        open && 'cursor-pointer hover:ring-2 hover:ring-accent/50 transition',
         'flex items-center justify-center font-semibold text-white shrink-0 leading-none overflow-hidden',
         s,
         shape,

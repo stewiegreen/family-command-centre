@@ -61,7 +61,7 @@ export function CoinsHomeCard({
                     key={k.id}
                     className="flex items-center gap-3 rounded-xl border border-border bg-inset/50 px-3 py-2"
                   >
-                    <Avatar {...m} size="sm" />
+                    <Avatar {...m} size="sm" profileId={k.id} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-fg truncate">{m.name}</p>
                       <p className="text-xs text-muted flex items-center gap-2 tabular-nums">

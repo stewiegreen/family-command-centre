@@ -659,7 +659,7 @@ function LookEditorBody({
   );
 }
 
-function useLookEditorState() {
+export function useLookEditorState() {
   const { data, update, currentUser, familyId } = useApp();
   const look = currentUser ? withAppearance(currentUser, data) : null;
   const app = currentUser ? data.appearance?.[currentUser.id] : undefined;
@@ -789,7 +789,7 @@ function useLookEditorState() {
   };
 }
 
-function EditorModal({ s }: { s: ReturnType<typeof useLookEditorState> }) {
+export function EditorModal({ s }: { s: ReturnType<typeof useLookEditorState> }) {
   if (!s.currentUser || !s.look) return null;
   return (
     <Modal open={s.open} onClose={() => s.setOpen(false)} title="Your look" wide>
@@ -861,34 +861,29 @@ export function ProfileLookEditor() {
   );
 }
 
-/** Compact card for dashboard — opens the same full look editor. */
+/** Dashboard card — opens the member's own page (favourites, games, and the look editor). */
 export function ProfileLookCard() {
-  const s = useLookEditorState();
-  if (!s.currentUser || !s.look) return null;
-
+  const { data, currentUser } = useApp();
+  const look = currentUser ? withAppearance(currentUser, data) : null;
+  if (!currentUser || !look) return null;
   return (
-    <>
-      <Card className="!p-4 h-full flex flex-col">
-        <h2 className="font-semibold text-fg text-lg shrink-0 mb-3">Your look</h2>
-        <button
-          type="button"
-          onClick={s.openEditor}
-          className={cn(
-            'flex-1 w-full min-h-[10rem] flex flex-col items-center justify-center gap-3',
-            'rounded-xl border border-border/60 bg-inset/40',
-            'hover:bg-nav-hover hover:border-border-strong transition-colors',
-            'px-4 py-5',
-          )}
-        >
-          <Avatar
-            {...s.look}
-            size="lg"
-            className="!w-24 !h-24 !text-5xl sm:!w-28 sm:!h-28"
-          />
-          <span className="text-sm font-medium text-muted">Tap to change</span>
-        </button>
-      </Card>
-      <EditorModal s={s} />
-    </>
+    <Card className="!p-4 h-full flex flex-col">
+      <h2 className="font-semibold text-fg text-lg shrink-0 mb-3">My page</h2>
+      <button
+        type="button"
+        onClick={() =>
+          window.dispatchEvent(new CustomEvent('fcc:open-profile', { detail: currentUser.id }))
+        }
+        className={cn(
+          'flex-1 w-full min-h-[10rem] flex flex-col items-center justify-center gap-3',
+          'rounded-xl border border-border/60 bg-inset/40',
+          'hover:bg-nav-hover hover:border-border-strong transition-colors',
+          'px-4 py-5',
+        )}
+      >
+        <Avatar {...look} size="lg" className="!w-24 !h-24 !text-5xl sm:!w-28 sm:!h-28" />
+        <span className="text-sm font-medium text-muted">Favourites, games &amp; look</span>
+      </button>
+    </Card>
   );
 }

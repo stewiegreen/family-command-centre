@@ -26,6 +26,7 @@ import { useApp } from '../context/AppContext';
 import { Avatar } from './ui/Avatar';
 import { ProfileSwitcher } from './ProfileSwitcher';
 import { cn } from '../lib/cn';
+import { ProfileCardHost } from './profile/ProfileCardHost';
 import { nameFlairLabel } from '../lib/flair';
 import { WeatherHeaderChip } from './WeatherHeaderChip';
 import type { ViewId } from '../types';
@@ -523,6 +524,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className={cn('flex-1 min-h-0 overflow-y-auto', view !== 'messages' && 'pb-6')}>{children}</main>
+        <ProfileCardHost />
 
         {/* Phone / tablet tab bar: the first four pages in this member's order */}
         <nav

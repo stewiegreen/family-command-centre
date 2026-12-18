@@ -34,7 +34,7 @@ export function RewardClaims({ className = '' }: { className?: string }) {
               key={c.id}
               className="flex items-center gap-2 rounded-xl bg-surface border border-border px-3 py-2"
             >
-              {kid && <Avatar {...kid} size="sm" />}
+              {kid && <Avatar {...kid} size="sm" profileId={kid.id} />}
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-fg truncate">{c.title}</p>
                 <p className="text-[11px] text-muted">

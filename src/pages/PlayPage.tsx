@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { GameChatPanel } from './play/GameChatPanel';
 import { Gamepad2, Loader2, Trash2, UserPlus, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { recordDailyResult, recordFinishedGames } from '../lib/gameStats';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -65,11 +66,13 @@ import {
 } from '../lib/wordle';
 import {
   word500DailyForToday,
+  word500Points,
   recordWord500DailyFinish,
   pruneWord500InProgress,
   type Word500State,
 } from '../lib/word500';
 import { Word500Board } from './play/Word500Board';
+import { GameStatsPanel } from './play/GameStatsPanel';
 import { Word500Banner } from './play/Word500Banner';
 import { cn } from '../lib/cn';
 import type {
@@ -92,6 +95,14 @@ function isC4(g: FamilyGame): g is Connect4Game {
 }
 function isBs(g: FamilyGame): g is BattleshipGame {
   return g.type === 'battleship';
+}
+
+function firstFinishToday(
+  daily: { seed: string; finishedMemberIds?: string[] } | null | undefined,
+  seed: string,
+  memberId: string,
+): boolean {
+  return !(daily && daily.seed === seed && (daily.finishedMemberIds || []).includes(memberId));
 }
 
 export function PlayPage() {
@@ -140,6 +151,12 @@ export function PlayPage() {
       (e) => setErr(e.message),
     );
   }, [familyId, authUid]);
+
+  // Count my finished multiplayer games once each (deduped by game id).
+  useEffect(() => {
+    if (!me || games.length === 0) return;
+    update((prev) => recordFinishedGames(prev, games, me.id));
+  }, [games, me?.id]);
 
   const active = useMemo(
     () => games.find((g) => g.id === activeId) || null,
@@ -537,6 +554,9 @@ export function PlayPage() {
                   const seed = todaySeed();
                   update((prev) => ({
                     ...prev,
+                    gameStats: firstFinishToday(prev.wordleDaily, seed, me.id)
+                      ? recordDailyResult(prev.gameStats, 'wordle', me.id, seed, result)
+                      : prev.gameStats,
                     wordleDaily: recordDailyWordleFinish(
                       prev.wordleDaily,
                       seed,
@@ -586,6 +606,12 @@ export function PlayPage() {
                   const day = todaySeed();
                   update((prev) => ({
                     ...prev,
+                    gameStats: firstFinishToday(prev.word500Daily, day, me.id)
+                      ? recordDailyResult(prev.gameStats, 'word500', me.id, day, {
+                          ...result,
+                          points: word500Points(result.guesses, result.won),
+                        })
+                      : prev.gameStats,
                     word500Daily: recordWord500DailyFinish(
                       prev.word500Daily,
                       day,
@@ -640,6 +666,8 @@ export function PlayPage() {
             ))
         )}
       </section>
+
+      <GameStatsPanel memberId={me?.id} />
 
       {finished.length > 0 && (
         <section className="space-y-2">

@@ -581,7 +581,7 @@ export function Dashboard() {
                     className="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-inset border border-border"
                     title={p?.updatedAt ? `Updated ${new Date(p.updatedAt).toLocaleString()}` : undefined}
                   >
-                    <Avatar {...look} size="sm" className="!w-10 !h-10 !text-xl" />
+                    <Avatar {...look} size="sm" profileId={m.id} className="!w-10 !h-10 !text-xl" />
                     <span className="text-sm font-medium text-fg">{m.name}</span>
                     <span className="text-sm">{opt ? `${opt.emoji} ${opt.label}` : '—'}</span>
                   </div>
