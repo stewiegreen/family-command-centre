@@ -33,7 +33,7 @@ export function ProfileCardHost() {
 }
 
 function ProfileCard({ memberId, onClose }: { memberId: string; onClose: () => void }) {
-  const { data, update, currentUser, isParent } = useApp();
+  const { data, update, currentUser } = useApp();
   const member = data.members.find((m) => m.id === memberId);
   const look = useLookEditorState();
   const [kind, setKind] = useState<FavoriteKind>('comics');
@@ -42,7 +42,7 @@ function ProfileCard({ memberId, onClose }: { memberId: string; onClose: () => v
   if (!member) return null;
 
   const me = currentUser?.id === memberId;
-  const canEdit = me || isParent;
+  const canEdit = me;
   const shown = withAppearance(member, data);
   const flair = nameFlairLabel(shown.nameFlairText);
   const page = data.profiles?.[memberId] || {};
