@@ -31,6 +31,18 @@ export function coinMultiplier(dueAt: string | undefined, doneAt: Date = new Dat
   return sameDay ? 1 : 0.5;
 }
 
+/** Card label showing what finishing the task *right now* would earn. */
+export function coinBadgeText(t: Pick<Todo, 'coins' | 'dueAt' | 'completed' | 'status'>): string {
+  const base = cleanCoins(t.coins);
+  if (!base) return '';
+  const done = t.status === 'done' || t.completed;
+  if (done || !t.dueAt) return `🪙 ${base} coins`;
+  const m = coinMultiplier(t.dueAt);
+  const now = Math.max(1, Math.round(base * m));
+  if (m === 2) return `🪙 ${now} coins if done by the due time`;
+  return `🪙 ${now} coins now (${m === 1 ? 'late, 1×' : 'overdue, 0.5×'})`;
+}
+
 export function multiplierLabel(m?: number): string {
   return m === 2 ? '2× on time' : m === 0.5 ? '0.5× late' : m === 1 ? '1× same day' : '';
 }

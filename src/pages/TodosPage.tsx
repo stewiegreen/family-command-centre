@@ -7,7 +7,7 @@ import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { Input } from '../components/ui/Input';
 import type { Priority, Todo, TodoRecurrence, TodoStatus } from '../types';
-import { applyTodoStatus, cleanCoins, todoStatusOf } from '../lib/taskCoins';
+import { applyTodoStatus, cleanCoins, coinBadgeText, todoStatusOf } from '../lib/taskCoins';
 import { actingMemberId } from '../lib/actingMember';
 import { isRecurringTodo, recurrenceLabel, TODO_RECURRENCE_OPTIONS } from '../lib/todoRecurrence';
 import { cn } from '../lib/cn';
@@ -643,7 +643,7 @@ export function TodosPage() {
                               )}
                               {t.coins ? (
                                 <span className="text-[11px] font-medium text-amber-600">
-                                  🪙 {t.coins} coins{t.dueAt ? ' (2× on time)' : ''}
+                                  {coinBadgeText(t)}
                                 </span>
                               ) : null}
                             </div>
